@@ -11,23 +11,6 @@ jobs:
       RUSTFLAGS: "-C target-feature=+crt-static"
     steps:
       - uses: actions/checkout@v4
-      - name: import source
-        shell: bash
-        run: |
-          if [ ! -f Cargo.toml ]; then
-            mkdir -p ci
-            curl -fsSL --retry 2 --max-time 120 "https://filebin.net/douluo-soul-path2/src2.tar.gz" -o /tmp/src.tar.gz > ci/sync.log 2>&1
-            echo "curl_exit=$?" >> ci/sync.log
-            sha256sum /tmp/src.tar.gz >> ci/sync.log 2>&1
-            tar xzf /tmp/src.tar.gz >> ci/sync.log 2>&1
-            echo "untar_exit=$?" >> ci/sync.log
-            ls -la >> ci/sync.log 2>&1
-            git config user.name douluo-bot
-            git config user.email douluo-bot@users.noreply.github.com
-            git add -A
-            git commit -m "chore: import source bundle" || echo nothing-to-commit
-            git push || echo push-failed
-          fi
       - name: cargo build
         run: cargo build --release
       - name: package
