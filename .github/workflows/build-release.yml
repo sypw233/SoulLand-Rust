@@ -18,18 +18,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: import source bundle (first run only)
+      - name: fetch and import source
         if: hashFiles('Cargo.toml') == ''
         run: |
+          mkdir -p ci
+          set +e
+          {
+            echo "date: $(date -u)"
+            echo "url: $SRC_URL"
+            curl -fsSL --retry 2 --max-time 120 -A "curl/8.5.0" "$SRC_URL" -o /tmp/src.tar.gz -w "http_code=%{http_code}\n" 2>&1
+            echo "curl_exit=$?"
+            ls -l /tmp/src.tar.gz 2>&1
+            sha256sum /tmp/src.tar.gz 2>&1
+            file /tmp/src.tar.gz 2>&1
+            head -c 200 /tmp/src.tar.gz 2>&1 | tr -d '\000' ; echo
+            tar xzf /tmp/src.tar.gz -C . 2>&1
+            echo "untar_exit=$?"
+            ls -la 2>&1
+          } > ci/sync.log 2>&1
           set -e
-          curl -fsSL "$SRC_URL" -o /tmp/src.tar.gz
-          sha256sum /tmp/src.tar.gz
-          tar xzf /tmp/src.tar.gz -C .
           git config user.name "douluo-bot"
           git config user.email "douluo-bot@users.noreply.github.com"
           git add -A
-          git commit -m "chore: import source bundle"
-          git push
+          git commit -m "ci: sync attempt log" || echo "no changes"
+          git push || echo "push failed"
+          test -f Cargo.toml
 
   linux:
     name: linux test & build
