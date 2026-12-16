@@ -48,6 +48,8 @@ jobs:
   windows:
     name: windows build
     runs-on: windows-latest
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@v4
 
@@ -99,5 +101,5 @@ jobs:
             gh release create "v$V" $FILES \
               --repo "$GITHUB_REPOSITORY" \
               --title "魂师之路 v$V" \
-              --notes "Rust 终端版斗罗题材 RPG。Windows 解压即玩（douluo.exe）；Linux 解压后 ./douluo，或 cargo run --release。"
+              --notes "Rust 终端版斗罗题材 RPG。Windows 解压即玩（douluo.exe，静态链接 CRT，无需安装任何运行库）；Linux 解压后 ./douluo，或 cargo run --release。"
           fi
