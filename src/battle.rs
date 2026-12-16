@@ -2,7 +2,10 @@
 //!
 //! 支持：双生武魂切换、魂骨技、唐门暗器、七怪助战（每场一次）。
 
-use crate::model::{companion_by_name, Bone, Dart, Effect, Item, Monster, Player, Skill, Soul};
+use crate::model::{
+    companion_by_name, Bone, Dart, Effect, Item, Monster, Player, Skill, Soul,
+    DART_COUNT, ITEM_COUNT,
+};
 use crate::rng::Rng;
 use crate::ui;
 
@@ -536,7 +539,7 @@ fn pick_consumable(p: &Player) -> Option<Act> {
     let mut lines = Vec::new();
     for d in Dart::all() {
         lines.push(format!(
-            "{}. {} ×{}  — {}",
+            "{}. {:<9} ×{}  — {}",
             d.idx() + 1,
             ui::color(d.name(), ui::YELLOW),
             p.dart_count(d),
@@ -545,8 +548,8 @@ fn pick_consumable(p: &Player) -> Option<Act> {
     }
     for it in Item::all() {
         lines.push(format!(
-            "{}. {} ×{}  — {}",
-            it.idx() + 4,
+            "{}. {:<9} ×{}  — {}",
+            it.idx() + DART_COUNT + 1,
             it.name(),
             p.item_count(it),
             it.desc()
@@ -554,14 +557,16 @@ fn pick_consumable(p: &Player) -> Option<Act> {
     }
     ui::panel("暗器与丹药", &lines);
     let cmd = ui::ask("  编号，0 返回 > ");
-    match cmd.as_str() {
-        "1" => Some(Act::Dart(Dart::Yama)),
-        "2" => Some(Act::Dart(Dart::Peacock)),
-        "3" => Some(Act::Dart(Dart::Buddha)),
-        "4" => Some(Act::Item(Item::SoulPill)),
-        "5" => Some(Act::Item(Item::FocusPowder)),
-        "6" => Some(Act::Item(Item::PowerElixir)),
-        _ => None,
+    let n = match cmd.parse::<usize>() {
+        Ok(n) if n >= 1 => n,
+        _ => return None,
+    };
+    if n <= DART_COUNT {
+        Some(Act::Dart(Dart::all()[n - 1]))
+    } else if n <= DART_COUNT + ITEM_COUNT {
+        Some(Act::Item(Item::all()[n - DART_COUNT - 1]))
+    } else {
+        None
     }
 }
 

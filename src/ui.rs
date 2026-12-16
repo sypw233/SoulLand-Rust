@@ -216,11 +216,14 @@ pub fn status_lines(p: &Player) -> Vec<String> {
         },
         p.dart_mul()
     ));
+    if let Some(f) = p.fusion() {
+        v.push(format!("{} {}", color("武魂融合技", "\x1b[1;95m"), color(f, CYAN)));
+    }
+    let dart_total: u32 = p.darts.iter().sum();
     v.push(format!(
-        "暗器 帖{} · 翎{} · 莲{}   伙伴 {}",
-        p.darts[0],
-        p.darts[1],
-        p.darts[2],
+        "暗器 {} 支 · {} 类   伙伴 {}",
+        dart_total,
+        p.darts.iter().filter(|n| **n > 0).count(),
         if p.party.is_empty() {
             color("独自上路", GRAY)
         } else if p.party.len() <= 4 {

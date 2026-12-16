@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use crate::battle::{self, Mode, Outcome};
 use crate::model::{
-    companion_by_name, Bone, Dart, Item, Player, Slot, Soul, SoulRing,
+    companion_by_name, Bone, Dart, Item, Player, Slot, Soul, SoulRing, DART_COUNT, ITEM_COUNT,
 };
 use crate::rng::Rng;
 use crate::save;
@@ -116,7 +116,8 @@ impl App {
             "双生武魂：蓝银草与昊天锤各蓄各的魂环，战斗中可随时切换。".to_string(),
             "魂骨：头骨、躯干骨、左右臂骨、左右腿骨、外附魂骨，同部位会替换。".to_string(),
             "唐门绝学：紫极魔瞳（暴击）、玄玉手（攻击）、鬼影迷踪（闪避与速度）、控鹤擒龙（控制）。".to_string(),
-            "暗器：阎王帖、孔雀翎、佛怒唐莲，一次一件，用完即缺。".to_string(),
+            "暗器：佛怒唐莲、孔雀翎、暴雨梨花针、含沙射影、龙须针、阎王帖、菩提血、观音泪，一次一件。".to_string(),
+            "武魂融合技：戴沐白与朱竹清同在队中，白虎与幽冥灵猫相合，攻防速齐涨（幽冥白虎）。".to_string(),
             "七怪：戴沐白、奥斯卡、马红俊、小舞、宁荣荣、朱竹清，随章节加入，每场可助战一次。".to_string(),
             "神位：海神九考之后是海神，嘉陵关之后是修罗神。".to_string(),
         ];
@@ -143,7 +144,7 @@ impl App {
                 ui::soul_card(i + 1, *s);
             }
             let soul = loop {
-                let cmd = ui::ask("  选择武魂 1-8（0 返回标题）> ");
+                let cmd = ui::ask(&format!("  选择武魂 1-{}（0 返回标题）> ", Soul::ALL.len()));
                 if cmd == "0" || cmd == "exit" {
                     return false;
                 }
@@ -152,7 +153,7 @@ impl App {
                         break Soul::ALL[n - 1];
                     }
                 }
-                ui::say("  1 到 8。");
+                ui::say(&format!("  1 到 {}。", Soul::ALL.len()));
             };
             Player::new(&name, soul)
         };
@@ -537,14 +538,14 @@ impl App {
                 self.player.darts[Dart::Yama.idx()] += 2;
                 self.player.darts[Dart::Peacock.idx()] += 1;
             }
-            4 => {
+            5 => {
                 let bone = Bone { slot: Slot::External, source: "人面魔蛛", year: 3_600 };
                 if self.player.bone_of(Slot::External).is_none() {
                     self.player.equip_bone(bone);
                     ui::say(&format!("  {}", ui::color("外附魂骨·八蛛矛已附在背上。", ui::GREEN)));
                 }
             }
-            5 => {
+            6 => {
                 use crate::model::{BUFF_TEMPER, Dart};
                 self.player.buffs |= BUFF_TEMPER;
                 self.player.pouch[0] += 3;
@@ -552,38 +553,59 @@ impl App {
                 self.player.heal_full();
                 ui::say(&format!("  {}", ui::color("冰火两仪眼淬体：生命与魂力上限永久提升。", ui::GREEN)));
             }
-            7 => {
+            8 => {
                 self.player.coins += 800;
             }
-            8 => {
+            9 => {
                 use crate::model::BUFF_NINE;
                 self.player.buffs |= BUFF_NINE;
                 self.player.heal_full();
                 ui::say(&format!("  {}", ui::color("宁荣荣的九宝琉璃塔觉醒，全队辅助加成提升。", ui::GREEN)));
             }
-            9 => {
+            10 => {
                 use crate::model::BUFF_HAOTIAN;
                 self.player.buffs |= BUFF_HAOTIAN;
                 self.player.heal_full();
                 ui::say(&format!("  {}", ui::color("昊天宗认祖归宗：昊天锤威能提升。", ui::GREEN)));
             }
-            10 => {
+            11 => {
+                // 小舞献祭：直接把一枚十万年魂环按进副武魂，不掷吸收成功率
+                let second = self.player.second.is_some();
+                let cap = self.player.ring_capacity();
+                if self.player.rings_of(second) < cap {
+                    let ring = SoulRing { year: 100_000 };
+                    if second {
+                        self.player.rings2.push(ring);
+                    } else {
+                        self.player.rings.push(ring);
+                    }
+                    self.player.evolved = false;
+                    ui::say(&format!(
+                        "  {}",
+                        ui::color("十万年魂环入体：柔骨兔的意志还在里面，血量与魂力上限暴涨。", ui::YELLOW)
+                    ));
+                } else {
+                    ui::say(&format!("  {}", ui::color("魂环位已满，那枚十万年魂环只能暂存。", ui::GRAY)));
+                }
+                self.player.heal_full();
+            }
+            12 => {
                 self.player.coins += 1_200;
-                if !self.player.party.iter().any(|n| *n == "戴沐白") {
+                if !self.player.has_companion("戴沐白") {
                     self.player.party.push("戴沐白");
                 }
             }
-            11 => {
+            13 => {
                 if !self.player.evolved {
                     self.player.evolved = true;
                     ui::say(&format!("  {}", ui::color("蓝银草觉醒为蓝银皇，全属性提升。", ui::YELLOW)));
                 }
                 self.player.god = Some("海神");
             }
-            12 => {
+            14 => {
                 self.player.god = Some("修罗神");
             }
-            13 => {
+            15 => {
                 self.player.god = Some("海神·修罗神");
             }
             _ => {}
@@ -744,14 +766,17 @@ impl App {
     fn shop(&mut self) {
         let area = world::find_area(self.player.area);
         if !world::is_safe(area) {
-            ui::say(&ui::color("  这里没有铺子。回圣魂村或史莱克学院。", ui::GRAY));
+            ui::say(&ui::color("  这里没有铺子。回圣魂村、诺丁城、天斗城或史莱克学院。", ui::GRAY));
             return;
         }
+        let dart_base = ITEM_COUNT + 1;
+        let tool_base = dart_base + DART_COUNT;
+        let poison_no = tool_base + crate::model::TOOLS.len();
         loop {
             let mut lines = vec![format!("魂币 {}", ui::color(&self.player.coins.to_string(), ui::YELLOW))];
             for it in Item::all() {
                 lines.push(format!(
-                    "{}. {:<7} {} 魂币  — {}  （持有 {}）",
+                    "{}. {:<9} {} 魂币  — {}  （持有 {}）",
                     it.idx() + 1,
                     it.name(),
                     it.price(),
@@ -761,8 +786,8 @@ impl App {
             }
             for d in Dart::all() {
                 lines.push(format!(
-                    "{}. {:<7} {} 魂币  — {}  （持有 {}）",
-                    d.idx() + 4,
+                    "{}. {:<9} {} 魂币  — {}  （持有 {}）",
+                    d.idx() + dart_base,
                     d.name(),
                     d.price(),
                     d.desc(),
@@ -773,7 +798,7 @@ impl App {
                 let owned = if self.player.tools.iter().any(|n| *n == t.name) { "已戴" } else { "未戴" };
                 lines.push(format!(
                     "{}. {:<12} {} 魂币  — {}（{}） {}",
-                    i + 7,
+                    i + tool_base,
                     t.name,
                     t.price,
                     t.desc,
@@ -782,74 +807,54 @@ impl App {
                 ));
             }
             lines.push(format!(
-                "13. {:<12} 300 魂币  — 下一级 {}（当前 {} 级）",
+                "{}. {:<12} 300 魂币  — 下一级 {}（当前 {} 级）",
+                poison_no,
                 "唐门长老·淬毒",
                 self.player.dart_mul(),
                 self.player.dart_tier
             ));
             ui::panel("杂货铺", &lines);
-            let cmd = ui::ask("  买哪个？1-12、13 淬毒，0 离开 > ");
-            let item = match cmd.as_str() {
-                "1" => Some(Item::SoulPill),
-                "2" => Some(Item::FocusPowder),
-                "3" => Some(Item::PowerElixir),
-                _ => None,
+            let cmd = ui::ask(&format!(
+                "  买哪个？1-{}，{} 淬毒，0 离开 > ",
+                poison_no - 1,
+                poison_no
+            ));
+            let n = match cmd.parse::<usize>() {
+                Ok(n) if n >= 1 && n <= poison_no => n,
+                _ => return,
             };
-            let dart = match cmd.as_str() {
-                "4" => Some(Dart::Yama),
-                "5" => Some(Dart::Peacock),
-                "6" => Some(Dart::Buddha),
-                _ => None,
-            };
-            let tool = match cmd.parse::<usize>() {
-                Ok(n) if (7..=12).contains(&n) => Some(crate::model::TOOLS[n - 7]),
-                _ => None,
-            };
-            if cmd == "13" {
+            if n == poison_no {
                 self.tangmen_poison();
                 continue;
             }
-            if let Some(t) = tool {
-                if self.player.tools.iter().any(|n| *n == t.name) {
+            if n >= tool_base {
+                let t = crate::model::TOOLS[n - tool_base];
+                if self.player.tools.iter().any(|x| *x == t.name) {
                     ui::say(&ui::color("  这件已经戴在身上了。", ui::GRAY));
                 } else if self.player.tools.len() >= crate::model::TOOL_SLOTS {
                     ui::say(&ui::color("  身上只戴得下两件魂导器，先卸一件再来。", ui::YELLOW));
                     let drop = ui::ask("  卸哪一件？输入编号 1/2，0 算了 > ");
-                    if let Ok(n) = drop.parse::<usize>() {
-                        if n >= 1 && n <= self.player.tools.len() {
-                            let old = self.player.tools.remove(n - 1);
+                    if let Ok(k) = drop.parse::<usize>() {
+                        if k >= 1 && k <= self.player.tools.len() {
+                            let old = self.player.tools.remove(k - 1);
                             ui::say(&format!("  卸下 {}。", old));
                         }
                     }
                 } else if self.player.coins >= t.price {
                     self.player.coins -= t.price;
                     self.player.tools.push(t.name);
-                    let (a, d, h, sp, s) = self.player.tool_bonus();
+                    let (a, d, h, sp, sd) = self.player.tool_bonus();
                     ui::say(&format!(
                         "  戴上「{}」（{}·{}）。当前魂导器加成：攻{} 防{} 生命{} 魂力{} 速度{}",
-                        t.name, t.kind, t.desc, a, d, h, sp, s
+                        t.name, t.kind, t.desc, a, d, h, sp, sd
                     ));
                 } else {
                     ui::say(&ui::color("  魂币不够。", ui::RED));
                 }
                 continue;
             }
-            if let Some(item) = item {
-                let price = item.price();
-                if self.player.coins >= price {
-                    self.player.coins -= price;
-                    self.player.add_item(item, 1);
-                    ui::say(&format!("  买下 1 件{}。", item.name()));
-                    if item == Item::PowerElixir {
-                        let ups = self.player.gain_exp(40 + self.player.level * 8);
-                        if ups > 0 {
-                            ui::say(&format!("  {}", ui::color(&format!("魂力提升 {} 级。", ups), ui::YELLOW)));
-                        }
-                    }
-                } else {
-                    ui::say(&ui::color("  魂币不够。", ui::RED));
-                }
-            } else if let Some(d) = dart {
+            if n >= dart_base {
+                let d = Dart::all()[n - dart_base];
                 let price = d.price();
                 if self.player.coins >= price {
                     self.player.coins -= price;
@@ -858,8 +863,22 @@ impl App {
                 } else {
                     ui::say(&ui::color("  魂币不够。", ui::RED));
                 }
+                continue;
+            }
+            let item = Item::all()[n - 1];
+            let price = item.price();
+            if self.player.coins >= price {
+                self.player.coins -= price;
+                self.player.add_item(item, 1);
+                ui::say(&format!("  买下 1 件{}。", item.name()));
+                if item == Item::PowerElixir {
+                    let ups = self.player.gain_exp(40 + self.player.level * 8);
+                    if ups > 0 {
+                        ui::say(&format!("  {}", ui::color(&format!("魂力提升 {} 级。", ups), ui::YELLOW)));
+                    }
+                }
             } else {
-                return;
+                ui::say(&ui::color("  魂币不够。", ui::RED));
             }
         }
     }
@@ -1053,7 +1072,7 @@ impl App {
         self.show_skills();
 
         ui::blank();
-        ui::heading("推进第二章：史莱克学院");
+        ui::heading("推进第二章：诺丁学院 · 七舍");
         if self.player.level >= 10 {
             self.player.heal_full();
             self.player.area = "shrek";
@@ -1287,12 +1306,12 @@ impl App {
             Bone { slot: Slot::RightLeg, source: "凤尾鸡冠蛇", year: 5_000 },
             Bone { slot: Slot::External, source: "人面魔蛛", year: 3_600 },
         ];
-        p.darts = [5, 4, 2];
+        p.darts = [5, 4, 2, 3, 2, 2, 1, 1];
         p.pouch = [6, 4, 3];
         p.tools = vec!["机甲·龙纹", "千机匣"];
         p.dart_tier = 3;
         p.coins = 12_480;
-        p.chapter = 14;
+        p.chapter = 16;
         p.buffs = crate::model::BUFF_TEMPER
             | crate::model::BUFF_NINE
             | crate::model::BUFF_HAOTIAN;

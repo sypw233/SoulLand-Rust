@@ -16,6 +16,12 @@ pub enum Soul {
     Phoenix,
     NetherCat,
     Sausage,
+    BlueDragon,
+    Seraph,
+    DeathSpider,
+    JadeSnake,
+    IronBear,
+    FireDragon,
 }
 
 #[derive(Clone, Copy)]
@@ -28,7 +34,7 @@ pub struct StatMul {
 }
 
 impl Soul {
-    pub const ALL: [Soul; 8] = [
+    pub const ALL: [Soul; 14] = [
         Soul::BlueSilver,
         Soul::Haotian,
         Soul::Rabbit,
@@ -37,6 +43,12 @@ impl Soul {
         Soul::Phoenix,
         Soul::NetherCat,
         Soul::Sausage,
+        Soul::BlueDragon,
+        Soul::Seraph,
+        Soul::DeathSpider,
+        Soul::JadeSnake,
+        Soul::IronBear,
+        Soul::FireDragon,
     ];
 
     pub fn key(self) -> &'static str {
@@ -49,6 +61,12 @@ impl Soul {
             Soul::Phoenix => "phoenix",
             Soul::NetherCat => "nether_cat",
             Soul::Sausage => "sausage",
+            Soul::BlueDragon => "blue_dragon",
+            Soul::Seraph => "seraph",
+            Soul::DeathSpider => "death_spider",
+            Soul::JadeSnake => "jade_snake",
+            Soul::IronBear => "iron_bear",
+            Soul::FireDragon => "fire_dragon",
         }
     }
 
@@ -62,6 +80,12 @@ impl Soul {
             Soul::Phoenix => "邪火凤凰",
             Soul::NetherCat => "幽冥灵猫",
             Soul::Sausage => "香肠",
+            Soul::BlueDragon => "蓝电霸王龙",
+            Soul::Seraph => "六翼天使",
+            Soul::DeathSpider => "死亡蛛皇",
+            Soul::JadeSnake => "碧磷蛇皇",
+            Soul::IronBear => "大力金刚熊",
+            Soul::FireDragon => "火龙",
         }
     }
 
@@ -70,9 +94,11 @@ impl Soul {
         match self {
             Soul::BlueSilver => "植物系",
             Soul::Haotian => "器武魂",
-            Soul::Rabbit | Soul::WhiteTiger | Soul::Phoenix | Soul::NetherCat => "兽武魂",
+            Soul::NetherCat | Soul::WhiteTiger | Soul::Rabbit | Soul::Phoenix => "兽武魂",
             Soul::Tower => "辅助系",
             Soul::Sausage => "食物系",
+            Soul::BlueDragon | Soul::DeathSpider | Soul::JadeSnake | Soul::IronBear | Soul::FireDragon => "兽武魂",
+            Soul::Seraph => "神赐武魂",
         }
     }
 
@@ -86,6 +112,12 @@ impl Soul {
             Soul::Phoenix => "爆发 · 吸血",
             Soul::NetherCat => "速度 · 多段",
             Soul::Sausage => "食物 · 恢复",
+            Soul::BlueDragon => "雷霆 · 强攻",
+            Soul::Seraph => "圣光 · 审判",
+            Soul::DeathSpider => "毒 · 控制",
+            Soul::JadeSnake => "毒 · 消耗",
+            Soul::IronBear => "力量 · 铁壁",
+            Soul::FireDragon => "火焰 · 爆发",
         }
     }
 
@@ -99,6 +131,12 @@ impl Soul {
             Soul::Phoenix => "变异武魂，邪火焚身也焚己，越战越烈。",
             Soul::NetherCat => "幽冥灵猫，速度与爪牙的结合，出手只见残影。",
             Soul::Sausage => "食物系武魂，看似荒唐，却是战场上最不能缺的那一口。",
+            Soul::BlueDragon => "上三宗蓝电霸王龙家族的血脉武魂，雷随龙走，一击破阵。",
+            Soul::Seraph => "武魂殿千家的传承武魂，六翼之下，光即是审判。",
+            Soul::DeathSpider => "比比东的武魂，蛛丝、毒牙、蛛皇之威，缠上便难脱身。",
+            Soul::JadeSnake => "毒斗罗独孤博的碧磷蛇皇，毒雾一起，草木先死。",
+            Soul::IronBear => "大力金刚熊，赵无极的武魂，站着不动也像一座山。",
+            Soul::FireDragon => "火龙武魂，柳二龙的看家本事，火起时连自己都不留退路。",
         }
     }
 
@@ -112,6 +150,12 @@ impl Soul {
             Soul::Phoenix => StatMul { hp: 1.02, sp: 1.05, atk: 1.30, def: 0.95, spd: 1.06 },
             Soul::NetherCat => StatMul { hp: 0.94, sp: 1.02, atk: 1.16, def: 0.88, spd: 1.38 },
             Soul::Sausage => StatMul { hp: 1.10, sp: 1.30, atk: 0.82, def: 1.00, spd: 1.00 },
+            Soul::BlueDragon => StatMul { hp: 1.12, sp: 1.00, atk: 1.34, def: 1.05, spd: 1.02 },
+            Soul::Seraph => StatMul { hp: 1.08, sp: 1.15, atk: 1.22, def: 1.10, spd: 1.05 },
+            Soul::DeathSpider => StatMul { hp: 1.10, sp: 1.12, atk: 1.18, def: 0.95, spd: 1.08 },
+            Soul::JadeSnake => StatMul { hp: 1.05, sp: 1.14, atk: 1.20, def: 1.00, spd: 1.10 },
+            Soul::IronBear => StatMul { hp: 1.32, sp: 0.90, atk: 1.20, def: 1.30, spd: 0.80 },
+            Soul::FireDragon => StatMul { hp: 1.10, sp: 1.02, atk: 1.30, def: 1.02, spd: 0.98 },
         }
     }
 
@@ -125,6 +169,12 @@ impl Soul {
             Soul::Phoenix => &PHOENIX,
             Soul::NetherCat => &NETHER_CAT,
             Soul::Sausage => &SAUSAGE,
+            Soul::BlueDragon => &BLUE_DRAGON,
+            Soul::Seraph => &SERAPH,
+            Soul::DeathSpider => &DEATH_SPIDER,
+            Soul::JadeSnake => &JADE_SNAKE,
+            Soul::IronBear => &IRON_BEAR,
+            Soul::FireDragon => &FIRE_DRAGON,
         }
     }
 
@@ -264,6 +314,78 @@ pub const SAUSAGE: [Skill; 9] = [
     skill!("水晶香肠", 26, "魂力如水，一层层灌进四肢", Effect::Heal { ratio: 0.55 }),
     skill!("神圣香肠", 30, "圣光裹住血肉，伤口直接长回去", Effect::Heal { ratio: 0.62 }),
     skill!("创世香肠", 36, "传说里能救活半死之人的那一根", Effect::Heal { ratio: 0.75 }),
+];
+
+pub const BLUE_DRAGON: [Skill; 9] = [
+    skill!("龙爪", 6, "爪锋破空，带起一道雷痕", Effect::Damage { power: 1.3, pierce: false }),
+    skill!("蓝电龙息", 12, "一口雷息喷出，表皮先焦", Effect::Damage { power: 1.9, pierce: true }),
+    skill!("龙威", 10, "龙威压下去，对手的招式慢了半拍", Effect::Stun { power: 1.0, turns: 1 }),
+    skill!("雷霆龙爪", 16, "雷与爪合在一处，连护甲一起撕", Effect::Damage { power: 2.2, pierce: true }),
+    skill!("蓝电狂雷", 20, "周身雷光同时炸开", Effect::Multi { power: 0.55, hits: 5 }),
+    skill!("真龙护体", 18, "龙鳞浮出体表，雷光绕着不散", Effect::Buff { atk: 1.3, def: 1.8, turns: 3 }),
+    skill!("霸王龙真身", 30, "武魂本体现形，雷从脊背一直劈到地上", Effect::Buff { atk: 1.9, def: 1.5, turns: 3 }),
+    skill!("万雷天降", 34, "天上一片雷海压下来", Effect::Multi { power: 0.7, hits: 8 }),
+    skill!("龙皇咆哮", 40, "一声龙啸，连雷都跟着一起落", Effect::Damage { power: 3.3, pierce: true }),
+];
+
+pub const SERAPH: [Skill; 9] = [
+    skill!("天使之翼", 8, "羽翼展开，光先落在自己身上", Effect::Buff { atk: 1.25, def: 1.3, turns: 2 }),
+    skill!("圣光羽斩", 12, "一根羽毛落下，切开一道口子", Effect::Damage { power: 1.7, pierce: false }),
+    skill!("净化之光", 12, "圣光洗过伤口，也洗过自己的血", Effect::Heal { ratio: 0.3 }),
+    skill!("六翼展开", 18, "六翼全开，光是靠得越近越烫", Effect::Buff { atk: 1.5, def: 1.4, turns: 3 }),
+    skill!("天使圣剑", 22, "光凝成剑，一剑之下不留活口", Effect::Damage { power: 2.4, pierce: true }),
+    skill!("神恩庇护", 20, "神恩落下来，伤在光里合拢", Effect::Heal { ratio: 0.45 }),
+    skill!("天使真身", 30, "神装覆体，人形褪去只剩光", Effect::Buff { atk: 1.9, def: 1.8, turns: 3 }),
+    skill!("审判之光", 34, "一束光从天顶直贯下来", Effect::Damage { power: 3.1, pierce: true }),
+    skill!("神之领域", 38, "方圆之内，光即是规矩", Effect::Drain { power: 1.7, steal: 0.55 }),
+];
+
+pub const DEATH_SPIDER: [Skill; 9] = [
+    skill!("蛛丝缠绕", 7, "一根丝先粘住手腕", Effect::Stun { power: 0.9, turns: 1 }),
+    skill!("死亡毒雾", 12, "毒雾贴着地面爬过去", Effect::Drain { power: 0.9, steal: 0.4 }),
+    skill!("蛛皇之牙", 14, "毒牙咬进去就不再松开", Effect::Damage { power: 1.9, pierce: true }),
+    skill!("千蛛万毒", 20, "万缕毒丝同时收紧", Effect::Multi { power: 0.45, hits: 6 }),
+    skill!("蛛网囚笼", 22, "一张网罩下来，越动越紧", Effect::Stun { power: 1.3, turns: 2 }),
+    skill!("毒皇真身", 28, "蛛皇本体现形，八足撑满整片场地", Effect::Buff { atk: 1.8, def: 1.5, turns: 3 }),
+    skill!("万蛛噬心", 32, "毒丝钻进血脉，一路吃到心口", Effect::Drain { power: 1.8, steal: 0.6 }),
+    skill!("死亡领域", 34, "领域之内，所有伤口都不收口", Effect::Drain { power: 1.5, steal: 0.45 }),
+    skill!("蛛皇降临", 40, "蛛皇压下来的时候，天是灰的", Effect::Damage { power: 3.4, pierce: true }),
+];
+
+pub const JADE_SNAKE: [Skill; 9] = [
+    skill!("蛇瞳凝视", 6, "被这双眼睛看住，手脚先僵", Effect::Stun { power: 0.8, turns: 1 }),
+    skill!("碧磷毒雾", 10, "碧色的雾一散开，草木先枯", Effect::Drain { power: 0.85, steal: 0.35 }),
+    skill!("蛇影缠身", 14, "蛇身绕上三圈，骨头都在响", Effect::Damage { power: 1.8, pierce: false }),
+    skill!("万蛇出洞", 22, "成千条小蛇从雾里钻出来", Effect::Multi { power: 0.42, hits: 7 }),
+    skill!("毒皇之怒", 24, "毒皇动怒，雾里带火", Effect::Damage { power: 2.3, pierce: true }),
+    skill!("碧磷真身", 28, "蛇皇本体现形，鳞片泛着磷光", Effect::Buff { atk: 1.7, def: 1.6, turns: 3 }),
+    skill!("蛇化龙", 30, "百年修行一夕化龙", Effect::Damage { power: 2.8, pierce: true }),
+    skill!("毒海滔天", 34, "毒雾涨成一片海", Effect::Drain { power: 1.6, steal: 0.5 }),
+    skill!("碧磷蛇皇", 40, "蛇皇降临，连封号斗罗也要退", Effect::Damage { power: 3.2, pierce: true }),
+];
+
+pub const IRON_BEAR: [Skill; 9] = [
+    skill!("熊掌", 6, "一巴掌下去，地面陷了半掌", Effect::Damage { power: 1.4, pierce: false }),
+    skill!("金刚护体", 10, "皮毛硬成一层铁", Effect::Buff { atk: 1.05, def: 2.0, turns: 3 }),
+    skill!("咆哮", 12, "一声吼，对手的耳朵先嗡", Effect::Stun { power: 1.1, turns: 1 }),
+    skill!("大地践踏", 18, "一脚踏下去，地皮整片翻开", Effect::Damage { power: 2.0, pierce: false }),
+    skill!("铁臂横扫", 22, "横扫一记，连人带甲一起推出去", Effect::Multi { power: 0.6, hits: 4 }),
+    skill!("金刚真身", 28, "武魂本体现形，站起来像一座小山", Effect::Buff { atk: 1.8, def: 1.9, turns: 3 }),
+    skill!("山崩", 32, "一拳把山打出裂缝", Effect::Damage { power: 2.9, pierce: true }),
+    skill!("铁熊冲撞", 30, "整个人撞上去，中途不停", Effect::Damage { power: 2.6, pierce: false }),
+    skill!("不动如山", 40, "站着不动，硬接一切", Effect::Buff { atk: 1.4, def: 2.4, turns: 4 }),
+];
+
+pub const FIRE_DRAGON: [Skill; 9] = [
+    skill!("龙息", 8, "一口火先烧过来", Effect::Damage { power: 1.5, pierce: false }),
+    skill!("火龙爪", 12, "爪上带着火，抓开就是一道焦痕", Effect::Damage { power: 1.8, pierce: true }),
+    skill!("烈焰护体", 12, "火贴着皮肤烧，伤在烧里合拢", Effect::Heal { ratio: 0.26 }),
+    skill!("火海", 18, "整片地都烧起来", Effect::Multi { power: 0.5, hits: 5 }),
+    skill!("龙焰焚天", 24, "火柱冲上去，把天也点着", Effect::Damage { power: 2.5, pierce: true }),
+    skill!("火龙真身", 28, "武魂本体现形，双翼带着火星", Effect::Buff { atk: 1.9, def: 1.4, turns: 3 }),
+    skill!("焚尽八荒", 32, "方圆之内不留一寸草木", Effect::Multi { power: 0.7, hits: 7 }),
+    skill!("熔岩之怒", 34, "地底的岩浆被召上来", Effect::Drain { power: 1.7, steal: 0.45 }),
+    skill!("赤龙降世", 40, "赤龙落地，一切都在烧", Effect::Damage { power: 3.3, pierce: true }),
 ];
 
 // ---------------------------------------------------------------- 魂环
@@ -453,13 +575,27 @@ pub enum Dart {
     Yama,
     Peacock,
     Buddha,
+    RainNeedle,
+    SandShot,
+    DragonWhisker,
+    Bodhi,
+    Guanyin,
 }
 
-pub const DART_COUNT: usize = 3;
+pub const DART_COUNT: usize = 8;
 
 impl Dart {
     pub fn all() -> [Dart; DART_COUNT] {
-        [Dart::Yama, Dart::Peacock, Dart::Buddha]
+        [
+            Dart::Yama,
+            Dart::Peacock,
+            Dart::Buddha,
+            Dart::RainNeedle,
+            Dart::SandShot,
+            Dart::DragonWhisker,
+            Dart::Bodhi,
+            Dart::Guanyin,
+        ]
     }
 
     pub fn idx(self) -> usize {
@@ -467,6 +603,11 @@ impl Dart {
             Dart::Yama => 0,
             Dart::Peacock => 1,
             Dart::Buddha => 2,
+            Dart::RainNeedle => 3,
+            Dart::SandShot => 4,
+            Dart::DragonWhisker => 5,
+            Dart::Bodhi => 6,
+            Dart::Guanyin => 7,
         }
     }
 
@@ -475,14 +616,24 @@ impl Dart {
             Dart::Yama => "阎王帖",
             Dart::Peacock => "孔雀翎",
             Dart::Buddha => "佛怒唐莲",
+            Dart::RainNeedle => "暴雨梨花针",
+            Dart::SandShot => "含沙射影",
+            Dart::DragonWhisker => "龙须针",
+            Dart::Bodhi => "菩提血",
+            Dart::Guanyin => "观音泪",
         }
     }
 
     pub fn desc(self) -> &'static str {
         match self {
-            Dart::Yama => "唐门三大暗器之首，中者如阎王索命",
+            Dart::Yama => "唐门暗器里最阴的一手，中者如阎王索命",
             Dart::Peacock => "机括一开，翎羽如雨，无孔不入",
             Dart::Buddha => "唐莲一现，佛亦有怒，方圆尽毁",
+            Dart::RainNeedle => "一根机簧打出三十六针，落点连成一片",
+            Dart::SandShot => "藏在袖口的细沙与针，抬手即出，无从躲",
+            Dart::DragonWhisker => "细如游丝，扎进关节便顺着筋骨走",
+            Dart::Bodhi => "血滴成珠，出则见血，收则不回",
+            Dart::Guanyin => "唐门暗器之巅，一泪落下，天地同悲",
         }
     }
 
@@ -491,6 +642,11 @@ impl Dart {
             Dart::Yama => Effect::Damage { power: 3.0, pierce: true },
             Dart::Peacock => Effect::Multi { power: 0.9, hits: 8 },
             Dart::Buddha => Effect::Damage { power: 5.0, pierce: true },
+            Dart::RainNeedle => Effect::Multi { power: 0.55, hits: 12 },
+            Dart::SandShot => Effect::Damage { power: 2.2, pierce: true },
+            Dart::DragonWhisker => Effect::Multi { power: 0.75, hits: 5 },
+            Dart::Bodhi => Effect::Damage { power: 2.8, pierce: true },
+            Dart::Guanyin => Effect::Damage { power: 4.4, pierce: true },
         }
     }
 
@@ -499,6 +655,11 @@ impl Dart {
             Dart::Yama => 120,
             Dart::Peacock => 100,
             Dart::Buddha => 260,
+            Dart::RainNeedle => 180,
+            Dart::SandShot => 150,
+            Dart::DragonWhisker => 130,
+            Dart::Bodhi => 220,
+            Dart::Guanyin => 320,
         }
     }
 }
@@ -787,7 +948,7 @@ impl Player {
             rings: Vec::new(),
             rings2: Vec::new(),
             bones: Vec::new(),
-            darts: [0, 0, 0],
+            darts: [0; DART_COUNT],
             pouch: [2, 1, 0],
             party: Vec::new(),
             chapter: 1,
@@ -808,7 +969,8 @@ impl Player {
     pub fn tangsan() -> Self {
         let mut p = Player::new("唐三", Soul::BlueSilver);
         p.second = Some(Soul::Haotian);
-        p.darts = [2, 1, 0];
+        p.darts[Dart::Yama.idx()] = 2;
+        p.darts[Dart::Peacock.idx()] = 1;
         p
     }
 
@@ -860,6 +1022,12 @@ impl Player {
                     }
                 }
             }
+        }
+        // 武魂融合技·幽冥白虎：白虎与幽冥灵猫同在队中，两武魂相合，攻防速齐涨
+        if self.party.iter().any(|n| *n == "戴沐白") && self.party.iter().any(|n| *n == "朱竹清") {
+            a *= 1.08;
+            d *= 1.05;
+            s *= 1.10;
         }
         if self.buffs & BUFF_TEMPER != 0 {
             h *= 1.15;
@@ -1136,6 +1304,15 @@ impl Player {
     pub fn has_companion(&self, name: &str) -> bool {
         self.party.iter().any(|n| *n == name)
     }
+
+    /// 当前队伍能用的武魂融合技（原作里七怪之间的合击）
+    pub fn fusion(&self) -> Option<&'static str> {
+        if self.has_companion("戴沐白") && self.has_companion("朱竹清") {
+            Some("幽冥白虎")
+        } else {
+            None
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1212,5 +1389,60 @@ mod tests {
         assert!(tang.evade() > plain.evade());
         assert!(tang.control_bonus() > plain.control_bonus());
         assert!(tang.atk() > plain.atk(), "双生武魂与唐门加成应抬高攻击");
+    }
+
+    #[test]
+    fn every_soul_has_nine_skills_and_unique_key() {
+        assert_eq!(Soul::ALL.len(), 14);
+        for (i, s) in Soul::ALL.iter().enumerate() {
+            assert_eq!(s.skills().len(), 9, "{} 魂技不足九条", s.name());
+            assert_eq!(Soul::from_key(s.key()), Some(*s));
+            for t in Soul::ALL.iter().skip(i + 1) {
+                assert_ne!(s.key(), t.key(), "武魂 key 重复：{}", s.key());
+            }
+        }
+    }
+
+    #[test]
+    fn new_souls_are_playable() {
+        for s in [Soul::BlueDragon, Soul::Seraph, Soul::DeathSpider, Soul::JadeSnake, Soul::IronBear, Soul::FireDragon] {
+            let mut p = Player::new("测试", s);
+            p.level = 30;
+            for i in 0..3 {
+                let mut rng = Rng::new(i + 7);
+                let (ok, _) = p.absorb_ring(1_500, false, &mut rng);
+                assert!(ok, "{} 吸环失败", s.name());
+            }
+            assert_eq!(p.rings.len(), 3);
+            assert!(p.max_hp() > 0 && p.atk() > 0 && p.def() > 0);
+        }
+    }
+
+    #[test]
+    fn ten_dart_family_is_consistent() {
+        assert_eq!(DART_COUNT, 8);
+        let all = Dart::all();
+        for (i, d) in all.iter().enumerate() {
+            assert_eq!(d.idx(), i, "暗器编号必须与数组下标一致");
+            assert!(!d.name().is_empty() && d.price() > 0);
+        }
+        let mut p = Player::new("测试", Soul::Haotian);
+        for d in all {
+            assert_eq!(p.dart_count(d), 0);
+        }
+        p.darts[Dart::Guanyin.idx()] = 1;
+        assert_eq!(p.dart_count(Dart::Guanyin), 1);
+    }
+
+    #[test]
+    fn nether_tiger_fusion_kicks_in() {
+        let mut solo = Player::new("甲", Soul::WhiteTiger);
+        let mut duo = Player::new("乙", Soul::WhiteTiger);
+        solo.party.push("戴沐白");
+        duo.party.push("戴沐白");
+        duo.party.push("朱竹清");
+        assert!(solo.fusion().is_none());
+        assert_eq!(duo.fusion(), Some("幽冥白虎"));
+        assert!(duo.atk() > solo.atk());
     }
 }
