@@ -8,9 +8,6 @@ on:
 permissions:
   contents: write
 
-env:
-  SRC_URL: https://filebin.net/douluo-soul-path/src.tar.gz
-
 jobs:
   linux:
     name: linux test & build
@@ -19,23 +16,6 @@ jobs:
       version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: bootstrap source (first run only)
-        run: |
-          set -e
-          if [ ! -f Cargo.toml ]; then
-            curl -fsSL --retry 5 --retry-delay 3 -o /tmp/src.tar.gz "$SRC_URL"
-            tar xzf /tmp/src.tar.gz -C .
-            rm -f /tmp/src.tar.gz
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "source: import v0.5 (src, Cargo, docs)" || true
-            git push origin HEAD:main || true
-          fi
-          ls -A
 
       - name: cargo test
         run: cargo test --release -- --test-threads=1
@@ -70,15 +50,6 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: bootstrap source (first run only)
-        shell: bash
-        run: |
-          set -e
-          if [ ! -f Cargo.toml ]; then
-            curl -fsSL --retry 5 --retry-delay 3 -o /tmp/src.tar.gz "$SRC_URL"
-            tar xzf /tmp/src.tar.gz -C .
-          fi
 
       - name: cargo build
         run: cargo build --release
@@ -122,7 +93,6 @@ jobs:
           cd assets
           ls -R
           FILES=$(find . -type f | sed 's|^\./||')
-          echo "assets: $FILES"
           if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$V" $FILES --repo "$GITHUB_REPOSITORY" --clobber
           else
