@@ -1,98 +1,35 @@
 name: build-release
-
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: write
-
-env:
-  SRC_URL: https://filebin.net/douluo-soul-path2/src2.tar.gz
-
+permissions: write-all
 jobs:
-  sync:
-    name: sync source
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: fetch and import source
-        if: hashFiles('Cargo.toml') == ''
-        run: |
-          mkdir -p ci
-          set +e
-          {
-            echo "date: $(date -u)"
-            echo "url: $SRC_URL"
-            curl -fsSL --retry 2 --max-time 120 -A "curl/8.5.0" "$SRC_URL" -o /tmp/src.tar.gz -w "http_code=%{http_code}\n" 2>&1
-            echo "curl_exit=$?"
-            ls -l /tmp/src.tar.gz 2>&1
-            sha256sum /tmp/src.tar.gz 2>&1
-            file /tmp/src.tar.gz 2>&1
-            head -c 200 /tmp/src.tar.gz 2>&1 | tr -d '\000' ; echo
-            tar xzf /tmp/src.tar.gz -C . 2>&1
-            echo "untar_exit=$?"
-            ls -la 2>&1
-          } > ci/sync.log 2>&1
-          set -e
-          git config user.name "douluo-bot"
-          git config user.email "douluo-bot@users.noreply.github.com"
-          git add -A
-          git commit -m "ci: sync attempt log" || echo "no changes"
-          git push || echo "push failed"
-          test -f Cargo.toml
-
-  linux:
-    name: linux test & build
-    needs: [ sync ]
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.ver.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: cargo test
-        run: cargo test --release -- --test-threads=1
-
-      - name: read version
-        id: ver
-        run: |
-          V=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' Cargo.toml | head -n1)
-          echo "detected version: $V"
-          echo "version=$V" >> "$GITHUB_OUTPUT"
-
-      - name: cargo build
-        run: cargo build --release
-
-      - name: package
-        run: |
-          mkdir -p dist
-          cp target/release/douluo dist/
-          cp README.md dist/ 2>/dev/null || true
-          cp *.txt dist/ 2>/dev/null || true
-          tar czf douluo-linux-x64.tar.gz -C dist .
-          ls -l douluo-linux-x64.tar.gz
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux-dist
-          path: douluo-linux-x64.tar.gz
-          if-no-files-found: error
-
   windows:
-    name: windows build
-    needs: [ sync ]
     runs-on: windows-latest
     env:
-      RUSTFLAGS: -C target-feature=+crt-static
+      RUSTFLAGS: "-C target-feature=+crt-static"
     steps:
       - uses: actions/checkout@v4
-
+      - name: import source
+        shell: bash
+        run: |
+          if [ ! -f Cargo.toml ]; then
+            mkdir -p ci
+            curl -fsSL --retry 2 --max-time 120 "https://filebin.net/douluo-soul-path2/src2.tar.gz" -o /tmp/src.tar.gz > ci/sync.log 2>&1
+            echo "curl_exit=$?" >> ci/sync.log
+            sha256sum /tmp/src.tar.gz >> ci/sync.log 2>&1
+            tar xzf /tmp/src.tar.gz >> ci/sync.log 2>&1
+            echo "untar_exit=$?" >> ci/sync.log
+            ls -la >> ci/sync.log 2>&1
+            git config user.name douluo-bot
+            git config user.email douluo-bot@users.noreply.github.com
+            git add -A
+            git commit -m "chore: import source bundle" || echo nothing-to-commit
+            git push || echo push-failed
+          fi
       - name: cargo build
         run: cargo build --release
-
       - name: package
         shell: pwsh
         run: |
@@ -105,38 +42,46 @@ jobs:
           $out = Join-Path (Get-Location).Path 'douluo-windows-x64.zip'
           [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path dist).Path, $out, [System.IO.Compression.CompressionLevel]::Optimal, $false, [System.Text.Encoding]::UTF8)
           Get-Item douluo-windows-x64.zip | Format-List Name,Length
-
       - uses: actions/upload-artifact@v4
         with:
           name: windows-dist
           path: douluo-windows-x64.zip
           if-no-files-found: error
-
-  release:
-    name: publish release
-    needs: [ linux, windows ]
+  linux:
+    needs: windows
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: cargo test
+        run: cargo test --release -- --test-threads=1
+      - name: cargo build
+        run: cargo build --release
+      - name: package
+        run: |
+          mkdir -p dist
+          cp target/release/douluo dist/
+          cp README.md dist/ 2>/dev/null || true
+          cp *.txt dist/ 2>/dev/null || true
+          tar czf douluo-linux-x64.tar.gz -C dist .
+          ls -l douluo-linux-x64.tar.gz
       - uses: actions/download-artifact@v4
         with:
+          name: windows-dist
           path: assets
-
       - name: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          V="${{ needs.linux.outputs.version }}"
-          if [ -z "$V" ]; then echo "version empty, abort"; exit 1; fi
+          V=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' Cargo.toml | head -n1)
           echo "version=$V"
-          cd assets
-          ls -R
-          FILES=$(find . -type f | sed 's|^\./||')
-          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "v$V" $FILES --repo "$GITHUB_REPOSITORY" --clobber
+          test -n "$V"
+          mkdir -p rel
+          cp douluo-linux-x64.tar.gz rel/
+          cp assets/douluo-windows-x64.zip rel/
+          ls -l rel
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" rel/* --clobber
           else
-            gh release create "v$V" $FILES \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "魂师之路 v$V" \
-              --notes "Rust 终端版斗罗题材 RPG，v0.6：14 武魂 126 魂技、8 种唐门暗器、武魂融合技·幽冥白虎、11 地区、16 章剧情、151 条设定词条。Windows 解压即玩，静态链接 CRT；Linux 解压后 ./douluo。"
+            gh release create "v$V" rel/* --title "魂师之路 v$V" --notes "Rust 终端版斗罗题材 RPG v0.6：14 武魂 126 魂技、8 种唐门暗器、武魂融合技、11 地区、16 章剧情、151 条设定词条。Windows 解压即玩（静态 CRT）；Linux 解压后 ./douluo。"
           fi
