@@ -8,9 +8,32 @@ on:
 permissions:
   contents: write
 
+env:
+  SRC_URL: https://filebin.net/douluo-soul-path2/src2.tar.gz
+
 jobs:
+  sync:
+    name: sync source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: import source bundle (first run only)
+        if: hashFiles('Cargo.toml') == ''
+        run: |
+          set -e
+          curl -fsSL "$SRC_URL" -o /tmp/src.tar.gz
+          sha256sum /tmp/src.tar.gz
+          tar xzf /tmp/src.tar.gz -C .
+          git config user.name "douluo-bot"
+          git config user.email "douluo-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: import source bundle"
+          git push
+
   linux:
     name: linux test & build
+    needs: [ sync ]
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
@@ -47,6 +70,7 @@ jobs:
 
   windows:
     name: windows build
+    needs: [ sync ]
     runs-on: windows-latest
     env:
       RUSTFLAGS: -C target-feature=+crt-static
@@ -57,7 +81,7 @@ jobs:
         run: cargo build --release
 
       - name: package
-        shell: pwsh
+        shell: pwwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item target/release/douluo.exe dist/
@@ -94,12 +118,12 @@ jobs:
           echo "version=$V"
           cd assets
           ls -R
-          FILES=$(find . -type f | sed 's|^\./||')
+          FILES=$(find . -type f | sed 's|\./||')
           if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$V" $FILES --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "v$V" $FILES \
               --repo "$GITHUB_REPOSITORY" \
               --title "魂师之路 v$V" \
-              --notes "Rust 终端版斗罗题材 RPG。Windows 解压即玩（douluo.exe，静态链接 CRT，无需安装任何运行库）；Linux 解压后 ./douluo，或 cargo run --release。"
+              --notes "Rust 终端版斗罗题材 RPG，v0.6：14 武魂 126 魂技、8 种唐门暗器、武魂融合技·幽冥白虎、11 地区、16 章剧情、151 条设定词条。Windows 解压即玩，静态链接 CRT；Linux 解压后 ./douluo。"
           fi
