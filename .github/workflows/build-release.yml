@@ -1,92 +1,126 @@
-name: build-and-release
+name: build-release
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'README.md'
-      - '使用说明.txt'
-      - '.github/workflows/build-release.yml'
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
-jobs:
-  test:
-    name: cargo test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --release
+env:
+  SRC_URL: https://filebin.net/douluo-soul-path/src.tar.gz
 
+jobs:
   linux:
-    name: build linux
-    needs: test
+    name: linux test & build
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo build --release
+        with:
+          fetch-depth: 0
+
+      - name: bootstrap source (first run only)
+        run: |
+          set -e
+          if [ ! -f Cargo.toml ]; then
+            curl -fsSL --retry 5 --retry-delay 3 -o /tmp/src.tar.gz "$SRC_URL"
+            tar xzf /tmp/src.tar.gz -C .
+            rm -f /tmp/src.tar.gz
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "source: import v0.5 (src, Cargo, docs)" || true
+            git push origin HEAD:main || true
+          fi
+          ls
+
+      - name: cargo test
+        run: cargo test --release -- --test-threads=1
+
+      - name: read version
+        id: ver
+        run: echo "version=$(grep -m1 '^version' Cargo.toml | cut -d'\"' -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: cargo build
+        run: cargo build --release
+
       - name: package
         run: |
           mkdir -p dist
           cp target/release/douluo dist/
-          cp README.md 使用说明.txt dist/
-          cd dist && tar -czf ../douluo-linux-x86_64.tar.gz .
+          cp README.md dist/ 2>/dev/null || true
+          cp *.txt dist/ 2>/dev/null || true
+          tar czf douluo-linux-x64.tar.gz -C dist .
+          ls -l douluo-linux-x64.tar.gz
+
       - uses: actions/upload-artifact@v4
         with:
-          name: linux
-          path: douluo-linux-x86_64.tar.gz
+          name: linux-dist
+          path: douluo-linux-x64.tar.gz
+          if-no-files-found: error
 
   windows:
-    name: build windows
-    needs: test
+    name: windows build
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo build --release
-        shell: pwsh
+
+      - name: bootstrap source (first run only)
+        shell: bash
+        run: |
+          set -e
+          if [ ! -f Cargo.toml ]; then
+            curl -fsSL --retry 5 --retry-delay 3 -o /tmp/src.tar.gz "$SRC_URL"
+            tar xzf /tmp/src.tar.gz -C .
+          fi
+
+      - name: cargo build
+        run: cargo build --release
+
       - name: package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target/release/douluo.exe dist
-          Copy-Item README.md, 使用说明.txt dist
+          Copy-Item target/release/douluo.exe dist/
+          if (Test-Path README.md) { Copy-Item README.md dist/ }
+          Get-ChildItem *.txt -ErrorAction SilentlyContinue | Copy-Item -Destination dist/
           Compress-Archive -Path dist/* -DestinationPath douluo-windows-x64.zip -Force
+          Get-Item douluo-windows-x64.zip | Format-List Name,Length
+
       - uses: actions/upload-artifact@v4
         with:
-          name: windows
+          name: windows-dist
           path: douluo-windows-x64.zip
+          if-no-files-found: error
 
   release:
     name: publish release
-    needs: [linux, windows]
+    needs: [ linux, windows ]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          path: artifacts
-      - name: read version
-        id: ver
-        run: |
-          V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
-          echo "version=$V" >> $GITHUB_OUTPUT
-          echo "tag=v$V" >> $GITHUB_OUTPUT
+          path: assets
+
       - name: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ steps.ver.outputs.tag }}"
-          FILES=$(ls artifacts/linux/*.tar.gz artifacts/windows/*.zip)
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" $FILES --clobber
+          set -e
+          V="${{ needs.linux.outputs.version }}"
+          echo "version=$V"
+          cd assets
+          ls -R
+          FILES=$(find . -type f | sed 's|^\./||')
+          echo "assets: $FILES"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v$V" $FILES --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" $FILES --title "魂师之路 $TAG" --notes "自动构建产物：Windows 单文件 exe 与 Linux 二进制。玩法与设定覆盖见 README。"
+            gh release create "v$V" $FILES \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "魂师之路 v$V" \
+              --notes "Rust 终端版斗罗题材 RPG。Windows 直接解压运行 douluo.exe；Linux 解压后 ./douluo，或 cargo run --release。"
           fi
