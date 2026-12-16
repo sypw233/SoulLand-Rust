@@ -90,7 +90,10 @@ jobs:
           Copy-Item target/release/douluo.exe dist/
           if (Test-Path README.md) { Copy-Item README.md dist/ }
           Get-ChildItem *.txt -ErrorAction SilentlyContinue | Copy-Item -Destination dist/
-          Compress-Archive -Path dist/* -DestinationPath douluo-windows-x64.zip -Force
+          if (Test-Path douluo-windows-x64.zip) { Remove-Item douluo-windows-x64.zip }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $out = Join-Path (Get-Location).Path 'douluo-windows-x64.zip'
+          [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path dist).Path, $out, [System.IO.Compression.CompressionLevel]::Optimal, $false, [System.Text.Encoding]::UTF8)
           Get-Item douluo-windows-x64.zip | Format-List Name,Length
 
       - uses: actions/upload-artifact@v4
@@ -116,8 +119,6 @@ jobs:
           V="${{ needs.linux.outputs.version }}"
           if [ -z "$V" ]; then echo "version empty, abort"; exit 1; fi
           echo "version=$V"
-          gh release delete "v" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
-          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v" 2>/dev/null || true
           cd assets
           ls -R
           FILES=$(find . -type f | sed 's|^\./||')
@@ -128,5 +129,5 @@ jobs:
             gh release create "v$V" $FILES \
               --repo "$GITHUB_REPOSITORY" \
               --title "魂师之路 v$V" \
-              --notes "Rust 终端版斗罗题材 RPG。Windows 直接解压运行 douluo.exe；Linux 解压后 ./douluo，或 cargo run --release。"
+              --notes "Rust 终端版斗罗题材 RPG。Windows 解压即玩（douluo.exe）；Linux 解压后 ./douluo，或 cargo run --release。"
           fi
