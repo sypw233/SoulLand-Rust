@@ -81,7 +81,7 @@ jobs:
         run: cargo build --release
 
       - name: package
-        shell: pwwsh
+        shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item target/release/douluo.exe dist/
@@ -118,7 +118,7 @@ jobs:
           echo "version=$V"
           cd assets
           ls -R
-          FILES=$(find . -type f | sed 's|\./||')
+          FILES=$(find . -type f | sed 's|^\./||')
           if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$V" $FILES --repo "$GITHUB_REPOSITORY" --clobber
           else
