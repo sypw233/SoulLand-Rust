@@ -6,27 +6,22 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  write-all
 
 jobs:
   seed:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: write marker
+      - name: import source bundle
         run: |
-          mkdir -p ci
-          {
-            echo "seed probe at $(date -u)"
-            echo "--- curl test (20s) ---"
-            curl -sS -L -m 20 -o /tmp/f.tgz -w "http=%{http_code} size=%{size_download}\n" "https://filebin.net/douluo-soul-path2/src2.tar.gz" 2>&1 || echo "curl_exit=$?"
-            ls -l /tmp/f.tgz 2>&1 || true
-            head -c 80 /tmp/f.tgz 2>/dev/null | tr -d '\000' || true
-            echo
-          } > ci/seed.log 2>&1
-          cat ci/seed.log
+          curl -fsSL -m 60 "https://filebin.net/douluo-soul-path2/src2.tar.gz" -o /tmp/src.tar.gz
+          sha256sum /tmp/src.tar.gz
+          tar xzf /tmp/src.tar.gz
+          ls -l src | head
+          grep '^version' Cargo.toml
           git config user.name "douluo-bot"
           git config user.email "douluo-bot@users.noreply.github.com"
-          git add ci/seed.log
-          git commit -m "ci: seed probe $(date -u +%H%M)" || echo "no changes"
-          git push || echo "push failed"
+          git add -A
+          git commit -m "chore: import v0.6 source bundle"
+          git push || true
