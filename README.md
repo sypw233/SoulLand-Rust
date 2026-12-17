@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey" alt="platform">
   <img src="https://img.shields.io/badge/deps-0-success" alt="deps">
-  <img src="https://img.shields.io/badge/binary-624_072_B-blue" alt="binary">
+  <img src="https://img.shields.io/badge/binary-624_064_B-blue" alt="binary">
   <img src="https://img.shields.io/badge/unsafe-0-success" alt="unsafe">
   <a href="https://github.com/sypw233/SoulLand-Rust/releases"><img src="https://img.shields.io/github/downloads/sypw233/SoulLand-Rust/total?label=downloads" alt="downloads"></a>
   <a href="https://github.com/sypw233/SoulLand-Rust"><img src="https://img.shields.io/github/stars/sypw233/SoulLand-Rust?style=social" alt="stars"></a>
@@ -75,7 +75,7 @@ Rust 官网首页挂了十年的那三句话——*runs blazingly fast, prevents
 - **8 种唐门暗器**：阎王帖、孔雀翎、佛怒唐莲、暴雨梨花针、含沙射影、龙须针、菩提血、观音泪；可买可掉，长老淬毒三级，保底 ×1.75。
 - **16 章主线**：从圣魂村觉醒到嘉陵关双神战，第 16 章转入魂导纪元做后日谈。
 - **151 条设定词条**：人物、势力、地点、设定四类，全在游戏内图鉴。
-- **0 依赖 / 624KB / 0 处 unsafe**：`lto = true` + `strip = true`，链接期把程序揉成一整块再剥夺符号表。
+- **0 依赖 / 610KB / 0 处 unsafe**：`lto = true` + `strip = true`，链接期把程序揉成一整块再剥夺符号表。
 - **确定性随机**：给一个 `--seed`，整局可复现——同一场战斗，同一颗骰子。
 - **纯文本存档**：记事本就能改，旧档也读得进。
 
@@ -148,7 +148,7 @@ douluo --save douluo_save.txt
 | `--sim` | 外围 Lv.10 / 星斗 Lv.30 / 海神岛 Lv.70 / 武魂城 Lv.80 / 极北 Lv.88 胜率 100%；核心 Lv.60 胜率 92% |
 | `--boss` | 2~12、14、16 章 8/8；13 章海神九考 65 场赢 49；15 章双神两连战 16/16，战后只剩 55% |
 | 依赖 | `cargo tree` 只有它自己 |
-| 二进制 | Linux 624,072 字节；Windows 静态 CRT 产物同量级，拷走就能跑 |
+| 二进制 | Linux 624,064 字节 / Windows 766,976 字节，静态 CRT，拷走就能跑 |
 
 ## 代码结构
 
