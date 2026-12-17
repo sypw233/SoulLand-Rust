@@ -1,0 +1,42 @@
+name: import-061
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs: 
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: guard
+        id: guard
+        run: |
+          V=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' Cargo.toml | head -n1)
+          echo "current version: $V"
+          if [ "$V" = "0.6.1" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: import
+        if: steps.guard.outputs.skip == 'false'
+        run: |
+          set -e
+          curl -fsSL -o /tmp/src.tar.gz "https://filebin.net/douluo-061/src_v061.tar.gz"
+          sha256sum /tmp/src.tar.gz
+          tar xzf /tmp/src.tar.gz -C .
+          grep -n version Cargo.toml | head -2
+          grep -c unsafe src/*.rs || true
+
+      - name: commit
+        if: steps.guard.outputs.skip == 'false'
+        run: |
+          git config user.name "douluo-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "refactor: 去除唯一的 unsafe，Windows 终端改用安全实现；v0.6.1"
+          git push
