@@ -102,7 +102,7 @@ fn parse_args() -> Args {
 }
 
 /// 初始化终端：Windows 上切到 UTF-8 代码页，并按终端能力决定是否输出 ANSI 配色。
-/// 全程只用标准库，不碰任何 Win32 指针，也不需要 unsafe。
+/// 全程只用标准库，不碰任何 Win32 指针，也不需要任何绕过编译器检查的手段。
 #[cfg(windows)]
 fn init_console() {
     use std::io::IsTerminal;
