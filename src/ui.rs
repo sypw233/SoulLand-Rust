@@ -16,6 +16,7 @@ pub const MAGENTA: &str = "\x1b[35m";
 pub const CYAN: &str = "\x1b[36m";
 pub const GRAY: &str = "\x1b[90m";
 
+static ANSI: AtomicBool = AtomicBool::new(true);
 static TYPEWRITER: AtomicBool = AtomicBool::new(false);
 static QUIET: AtomicBool = AtomicBool::new(false);
 
@@ -32,8 +33,17 @@ pub fn enable_typewriter(on: bool) {
     TYPEWRITER.store(on, Ordering::Relaxed);
 }
 
+/// 关掉 ANSI 后所有配色自动退化为纯文本，方便在不支持转义的终端里跑
+pub fn enable_ansi(on: bool) {
+    ANSI.store(on, Ordering::Relaxed);
+}
+
 pub fn color(s: &str, c: &str) -> String {
-    format!("{}{}{}", c, s, RESET)
+    if ANSI.load(Ordering::Relaxed) {
+        format!("{}{}{}", c, s, RESET)
+    } else {
+        s.to_string()
+    }
 }
 
 pub fn strip_ansi(s: &str) -> String {
@@ -148,7 +158,7 @@ pub fn hp_color(cur: i32, max: i32) -> &'static str {
 }
 
 pub fn ring_text(r: SoulRing) -> String {
-    format!("{}{}环·{}{}", r.ansi(), r.color_name(), r.quality(), RESET)
+    color(&format!("{}环·{}", r.color_name(), r.quality()), r.ansi())
 }
 
 pub fn status_lines(p: &Player) -> Vec<String> {

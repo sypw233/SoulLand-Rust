@@ -101,40 +101,51 @@ fn parse_args() -> Args {
     a
 }
 
-/// Windows 控制台默认是本地代码页、且不开 VT 转义，中文和边框会全乱。
-/// 这里直接把输出/输入代码页改成 UTF-8，并打开虚拟终端处理。
+/// 初始化终端：Windows 上切到 UTF-8 代码页，并按终端能力决定是否输出 ANSI 配色。
+/// 全程只用标准库，不碰任何 Win32 指针，也不需要 unsafe。
 #[cfg(windows)]
 fn init_console() {
-    use std::ffi::c_void;
+    use std::io::IsTerminal;
+    use std::process::{Command, Stdio};
 
-    #[link(name = "kernel32")]
-    extern "system" {
-        fn GetStdHandle(which: i32) -> *mut c_void;
-        fn GetConsoleMode(handle: *mut c_void, mode: *mut u32) -> i32;
-        fn SetConsoleMode(handle: *mut c_void, mode: u32) -> i32;
-        fn SetConsoleOutputCP(cp: u32) -> i32;
-        fn SetConsoleCP(cp: u32) -> i32;
-        fn SetConsoleTitleW(title: *const u16) -> i32;
-    }
+    // chcp.com 与当前程序共用同一个控制台，跑完代码页就切到 65001，中文才不乱码
+    let _ = Command::new("chcp.com")
+        .arg("65001")
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 
-    const STD_OUTPUT_HANDLE: i32 = -11;
-    const ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32 = 0x0004;
-
-    unsafe {
-        SetConsoleOutputCP(65001);
-        SetConsoleCP(65001);
-        let h = GetStdHandle(STD_OUTPUT_HANDLE);
-        let mut mode = 0u32;
-        if GetConsoleMode(h, &mut mode) != 0 {
-            SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
-        }
-        let title: Vec<u16> = "斗罗大陆 · 魂师之路".encode_utf16().chain(std::iter::once(0)).collect();
-        SetConsoleTitleW(title.as_ptr());
+    // 只有在明确支持 ANSI 转义的终端里才上色：Windows Terminal / VS Code / ConEmu
+    let tty = std::io::stdout().is_terminal();
+    let env_ansi = std::env::var_os("WT_SESSION").is_some()
+        || std::env::var("TERM_PROGRAM")
+            .map(|v| {
+                let l = v.to_ascii_lowercase();
+                l.contains("vscode") || l.contains("terminal") || l.contains("wezterm")
+            })
+            .unwrap_or(false)
+        || std::env::var("ConEmuANSI")
+            .map(|v| v.eq_ignore_ascii_case("on"))
+            .unwrap_or(false)
+        || std::env::var("TERM")
+            .map(|v| v.contains("xterm") || v.contains("ansi") || v.contains("256color"))
+            .unwrap_or(false);
+    let ansi = if tty { env_ansi } else { true };
+    ui::enable_ansi(ansi);
+    if tty && ansi {
+        // OSC 标题序列：支持的终端会把窗口标题改成游戏名
+        print!("\x1b]0;斗罗大陆 · 魂师之路\x07");
+        let _ = std::io::Write::flush(&mut std::io::stdout());
     }
 }
 
 #[cfg(not(windows))]
-fn init_console() {}
+fn init_console() {
+    // Unix 侧默认上色；TERM=dumb 或显式 NO_COLOR 时退化成纯文本
+    let plain = std::env::var("TERM").map(|v| v == "dumb").unwrap_or(false)
+        || std::env::var_os("NO_COLOR").is_some();
+    ui::enable_ansi(!plain);
+}
 
 fn main() {
     init_console();

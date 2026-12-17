@@ -1,6 +1,6 @@
 [package]
 name = "douluo-soul-path"
-version = "0.6.0"
+version = "0.6.1"
 edition = "2021"
 description = "斗罗大陆题材的 Rust 终端文字 RPG：双生武魂、魂环魂骨、唐门暗器与七怪伙伴"
 
