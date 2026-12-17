@@ -1,26 +1,51 @@
-# 斗罗大陆 · 魂师之路
+<p align="center">
+  <img src="docs/banner.jpg" alt="魂师之路 · SoulLand in Rust" width="100%">
+</p>
 
-### 用 Rust 重写《斗罗大陆》
+<h3 align="center">魂师之路 · SoulLand in Rust</h3>
+<p align="center"><b>用 Rust 重写《斗罗大陆》</b></p>
 
-> 一个 **635,936 字节**的可执行文件，装下 14 个武魂、126 道魂技、8 种唐门暗器、7 处魂骨、11 片地区、16 章剧情、151 条设定词条。
-> **0 个第三方依赖**，没有 GC，没有运行时，没有 installer，没有 `node_modules`。
-> 双击，exe 就是整个斗罗大陆。
+<p align="center">
+  <a href="https://github.com/sypw233/SoulLand-Rust/actions/workflows/build-release.yml"><img src="https://github.com/sypw233/SoulLand-Rust/actions/workflows/build-release.yml/badge.svg" alt="build"></a>
+  <a href="https://github.com/sypw233/SoulLand-Rust/releases"><img src="https://img.shields.io/github/v/release/sypw233/SoulLand-Rust?label=release&color=orange" alt="release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey" alt="platform">
+  <img src="https://img.shields.io/badge/deps-0-success" alt="deps">
+  <img src="https://img.shields.io/badge/binary-635_936_B-blue" alt="binary">
+  <a href="https://github.com/sypw233/SoulLand-Rust/releases"><img src="https://img.shields.io/github/downloads/sypw233/SoulLand-Rust/total?label=downloads" alt="downloads"></a>
+  <a href="https://github.com/sypw233/SoulLand-Rust"><img src="https://img.shields.io/github/stars/sypw233/SoulLand-Rust?style=social" alt="stars"></a>
+</p>
 
-[![build](https://github.com/sypw233/SoulLand-Rust/actions/workflows/build-release.yml/badge.svg)](https://github.com/sypw233/SoulLand-Rust/actions/workflows/build-release.yml)
-[![release](https://img.shields.io/github/v/release/sypw233/SoulLand-Rust?label=release)](https://github.com/sypw233/SoulLand-Rust/releases)
-![deps](https://img.shields.io/badge/deps-0-success)
-![binary](https://img.shields.io/badge/binary-635_936_B-blue)
-![unsafe](https://img.shields.io/badge/unsafe-1_place-orange)
+<p align="center"><b>635,936 字节 &nbsp;·&nbsp; 0 个第三方依赖 &nbsp;·&nbsp; 3 毫秒通关十六章 &nbsp;·&nbsp; 全项目 1 处 <code>unsafe</code></b></p>
 
-## 这不是移植，这是重写
+## 它是什么
 
-别的「重制」是换个皮肤再卖一遍。我们这边是：**把整部斗罗大陆，用 Rust 从零重新写了一遍**。
+一部**在终端里玩的《斗罗大陆》**，用 Rust 从零重写：14 个武魂、126 道魂技、8 种唐门暗器、7 处魂骨、11 片地区、16 章剧情、151 条设定词条，全塞进一个 635,936 字节的可执行文件里。解压，双击，就是整个大陆。
 
-5192 行，9 个文件，标准库打天下。`Cargo.toml` 干净得只剩项目名和版本号——你翻遍整棵树，`[dependencies]` 那一栏是空的。不是找不到合适的 crate，是**不需要**。随机数是自己写的 xorshift64*，ANSI 是自己画的，中文对齐是自己算的，存档是自己定的逗号键值格式。整部作品里只有一处 `unsafe`，就是给 Windows 控制台打开 ANSI 转义的那一行——**其余 5191 行，全部活在借用检查器的注视之下**。
+## 先看它跑起来
 
-按一下回车，十六个章节、十三个魂环、八名伙伴、两个神位，**3 毫秒**跑完。不是 3 秒，不是 30 秒，是 3 毫秒——你手指还没从回车键上抬起来，唐三已经从圣魂村走到嘉陵关、打过深海魔鲸王、接过海神与修罗两把神位，在联邦的机甲工坊里签下了那个「唐」字。
+<p align="center">
+  <img src="docs/demo.gif" alt="实机演示：猎魂森林首战，吸第一枚魂环" width="100%">
+</p>
 
-## Rewrite It in Rust：把梗做成了作品
+<p align="center"><sub><code>./douluo --demo</code> 的真实输出：Lv.10 首战铁角野猪，血条一格格掉，暴击 −43，倒下后黄魂环入体，<b>蓝银缠绕</b>觉醒。</sub></p>
+
+## 🚀 下载就跑
+
+| 平台 | 包 | 说明 |
+| --- | --- | --- |
+| Windows x64 | [`douluo-windows-x64.zip`](https://github.com/sypw233/SoulLand-Rust/releases/latest/download/douluo-windows-x64.zip) | 解压双击 `douluo.exe`，静态 CRT，不装任何运行库 |
+| Linux x64 | [`douluo-linux-x64.tar.gz`](https://github.com/sypw233/SoulLand-Rust/releases/latest/download/douluo-linux-x64.tar.gz) | 解压 `./douluo` |
+
+```bash
+# 自己编（零依赖，标准库打天下）
+cargo build --release && ./target/release/douluo
+
+# Windows 静态 CRT 交叉编译
+RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --target x86_64-pc-windows-gnu
+```
+
+## Rewrite It in Rust
 
 「Rewrite it in Rust」在圈里一直是个梗——不管原来是什么，换成 Rust 就快、就稳、就不崩。
 
@@ -29,26 +54,42 @@
 Rust 官网首页挂了十年的那三句话——*runs blazingly fast, prevents segfaults, and guarantees thread safety*——在这个项目里不是宣传语，是可复现的实测：
 
 - **blazingly fast**：`--runall` 一章不落地跑完十六章，计时器显示 `real 0m0.003s`。同类作品还在加载贴图资源的工夫，我们已经通关两遍。
-- **prevents segfaults**：冒号后面那个词，在这份代码里等于不存在。键值存档写歪了、魂环索引越了、魂兽池空了，全部按兜底分支走完，进程照样体面地跑出结局。
-- **guarantees thread safety**：这条我们甚至用不上——因为**从头到尾就没开过线程**。一个人的战斗，不需要锁。
+- **prevents segfaults**：冒号后面那个词，在这份代码里等于不存在。键值存档写歪了、魂环索引越了、魂兽池空了，全部走兜底分支，进程照样体面地跑出结局。
+- **guarantees thread safety**：这条我们甚至用不上——**从头到尾没开过线程**。一个人的战斗，不需要锁。
 
-## 为什么重写斗罗非得用 Rust
+## 这不是移植，这是重写
 
-**因为斗罗需要的不是画面，是算力密度。**
+别的「重制」是换个皮肤再卖一遍。我们这边是：把整部斗罗大陆，用 Rust 从零重新写了一遍。
 
-16 章、151 条设定、126 道魂技、14 个武魂，每个回合都要把等级、武魂倍率、魂环年份幂函数、魂骨部位加成、伙伴被动、融合技、事件加成、魂导器固定值重新乘一遍——这种「一秒内算几十次、一次都不能错」的活，交给一个带 GC 的语言，等于让魂尊去打封号斗罗。
+5192 行，9 个文件，标准库打天下。`Cargo.toml` 干净得只剩项目名和版本号——你翻遍整棵树，`[dependencies]` 那一栏是空的。不是找不到合适的 crate，是**不需要**：随机数是自己写的 xorshift64*，ANSI 是自己画的，中文对齐是自己算的，存档是自己定的键值格式。整部作品里只有一处 `unsafe`，就是给 Windows 控制台打开 ANSI 转义的那一行——**其余 5191 行，全部活在借用检查器的注视之下**。
 
-- **零成本抽象，是真的零。** 没有依赖、没有抽象层税、没有分配器在后台偷偷整理垃圾。属性全是纯函数：`Player::atk()` 每次现算，不缓存、不失效、不担心脏数据。
-- **所有权就是世界观。** 魂骨一个部位只准占一块，双生武魂两套魂环必须同时成立，融合技要两个人同时在场才亮——**这些规则写在类型里，编译器替你把关**。写错一个 `borrow of moved value`，你的封号斗罗梦当场碎在终端里，比唐门暗器还快。
-- **`lto = true` + `strip = true`。** 链接期优化把整个程序揉成一整块，符号表当场剥夺。产出的不是编译垃圾，是**锻出来的胚子**：`ls -l` 一看，635936 字节，一个字节不多，一个字节不少。
-- **一个进程，进去就是游戏。** 没有 `build.rs`，没有 `proc-macro`，没有后台线程等你加载。启动到第一帧 4 毫秒，比按一下电源键还快。
-- **别的作品在比安装包，我们在比能不能塞进一张软盘。** 635KB，里面有一整部剧本、一百多条设定注解、一整张魂兽图鉴。你手机里随便一个表情包都比它大。
+按一下回车，十六个章节、十三个魂环、八名伙伴、两个神位，**3 毫秒**跑完。不是 3 秒，不是 30 秒，是 3 毫秒——你手指还没从回车键上抬起来，唐三已经从圣魂村走到嘉陵关、打过深海魔鲸王、接过海神与修罗两把神位，在联邦的机甲工坊里签下了那个「唐」字。
 
-## 三十秒上手
+## ✅ 特性
+
+- ✅ **14 武魂 · 126 魂技**：植物系、器武魂、兽武魂、辅助系、食物系，每个武魂 9 道魂技，按魂环年份决定强度。
+- ✅ **双生武魂**：蓝银草 + 昊天锤，两套魂环分开存、分开升，战斗里随时切。
+- ✅ **十级一环**：99 级封顶，9 环满配；魂环十年白、百年黄、千年紫、万年黑、十万年红，吸环失败按最大生命 25% 反噬。
+- ✅ **魂骨 7 处**：头骨、躯干、左右臂、左右腿、外附魂骨，万年以上魂兽掉落，同部位替换，各带专属骨技。
+- ✅ **8 种唐门暗器**：阎王帖、孔雀翎、佛怒唐莲、暴雨梨花针、含沙射影、龙须针、菩提血、观音泪；可买可掉，长老淬毒三级，保底 ×1.75。
+- ✅ **16 章主线**：从圣魂村觉醒到嘉陵关双神战，第 16 章转入魂导纪元做后日谈。
+- ✅ **151 条设定词条**：人物、势力、地点、设定四类，全在游戏内图鉴。
+- ✅ **0 依赖 / 635KB / 一处 unsafe**：`lto = true` + `strip = true`，链接期把程序揉成一整块再剥夺符号表。
+- ✅ **确定性随机**：给一个 `--seed`，整局可复现——同一场战斗，同一颗骰子。
+- ✅ **纯文本存档**：记事本就能改，旧档也读得进。
+
+## 玩法
+
+- **战斗**：速度掷骰定先手；攻击 / 魂技 / 魂骨技 / 暗器道具 / 助战 / 切武魂 / 逃跑。魂技分伤害、连击、吸取、治疗、增益、控制六类。
+- **难度是真的**：怪物等级按地区固定，不随玩家浮动。外围 10 级稳过，核心 60 级九成，极北 88 级打完只剩一半血。
+- **商店与淬毒**：圣魂村 / 诺丁城 / 史莱克学院可买魂导器、找唐门长老淬毒；魂导器最多戴两件。
+- **图鉴**：标题页与枢纽都能看武魂图鉴（14）、魂兽图鉴、人物与势力（151 条）、魂导器与暗器工艺、设定说明。
+
+### 命令行
 
 ```
-douluo.exe                        # Windows：解压，双击，开打（静态链接 CRT，不需要装任何运行库）
-./douluo                          # Linux：解压后直接跑
+douluo.exe                        # Windows：双击或在命令行启动
+./douluo                          # Linux
 douluo --demo                     # 自动演示：觉醒 → 修炼 → 猎魂 → 双魂环 → 魂骨 → 第二章 → 存档
 douluo --show                     # 满配展示页（截图就是用它出的）
 douluo --runall                   # 一口气跑完十六章，看结局
@@ -57,12 +98,6 @@ douluo --boss 7                   # 按本章门槛等级推演第 7 章 BOSS
 douluo --typewriter               # 打字机叙事
 douluo --seed 7                   # 固定随机种子，整局可复现
 douluo --save douluo_save.txt
-```
-
-自己编：`cargo build --release`，十几秒的事。Windows 静态 CRT 交叉编译：
-
-```
-RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --target x86_64-pc-windows-gnu
 ```
 
 ## 设定：全都要，一条都不许漏
@@ -94,15 +129,6 @@ RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --target x86_64-
 | 后世纪年 | 第 16 章与图鉴收进后世设定：日月联邦、传灵塔、魂导师协会、魂导列车、机甲工坊、造魂环、血脉杂糅，以及霍雨浩、王冬儿、唐舞麟、古月娜、蓝轩宇、白秀秀等后世人物 |
 | 设定词条 | 151 条人物 / 势力 / 地点 / 设定注解（人物约 55、势力约 26、地点约 26、设定约 44），收在游戏内的「人物与势力」图鉴 |
 
-## 玩法要点
-
-- **战斗**：速度掷骰定先手；攻击 / 魂技 / 魂骨技 / 暗器道具 / 助战 / 切武魂 / 逃跑。魂技分伤害、连击、吸取、治疗、增益、控制六类，强度随魂环年份上浮。
-- **吸环**：年份越高越强也越难吸，失败按最大生命 25% 反噬；双生武魂得先决定吸给哪一个。
-- **难度是真的**：怪物等级按地区固定，不随玩家浮动。外围 10 级稳过，核心 60 级九成，极北 88 级打完只剩一半血。
-- **图鉴**：标题页与枢纽都能看武魂图鉴（14 个）、魂兽图鉴、人物与势力（151 条）、魂导器与暗器工艺、设定说明。
-- **商店与淬毒**：圣魂村 / 诺丁城 / 史莱克学院可买魂导器、找唐门长老淬毒；魂导器最多戴两件。
-- **存档**：纯文本键值格式，记事本就能改；旧档也读得进，缺的字段按默认补。
-
 ## 数值设计
 
 - 属性 = 等级 + 武魂倍率 + 魂环加成 + 魂骨加成 + 伙伴被动 + 融合技 + 事件加成 + 魂导器固定值，`Player::atk()` 这类全是纯函数，没有缓存。
@@ -112,18 +138,18 @@ RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --target x86_64-
 - 怪物属性 = 地区基础等级 × 魂兽模板 × 年份幂函数，「年份」是独立于等级的第二难度轴。
 - 随机数是自己写的 xorshift64*：给一个 seed，整局可复现——同一场战斗，同一颗骰子。
 
-## 内测数据（自己也能跑出来）
+## 📊 实测（自己也能跑出来）
 
 | 项目 | 结果 |
 | --- | --- |
 | `cargo test` | 21 项全过 |
-| `--runall` | 16 章从 Lv.1 打到 Lv.96、13 枚魂环、8 名伙伴、双神位，全部通过并输出结局 |
+| `--runall` | 16 章从 Lv.1 打到 Lv.96、13 枚魂环、8 名伙伴、双神位，全部通过并输出结局（`real 0m0.003s`） |
 | `--sim` | 外围 Lv.10 / 星斗 Lv.30 / 海神岛 Lv.70 / 武魂城 Lv.80 / 极北 Lv.88 胜率 100%；核心 Lv.60 胜率 92% |
 | `--boss` | 2~12、14、16 章 8/8；13 章海神九考 65 场赢 49；15 章双神两连战 16/16，战后只剩 55% |
 | 依赖 | `cargo tree` 只有它自己 |
 | 二进制 | Linux 635,936 字节 / Windows 683,520 字节，静态 CRT，拷走就能跑 |
 
-## 代码结构
+## 🏗 代码结构
 
 ```
 src/
@@ -140,64 +166,44 @@ src/
 
 5192 行、9 个文件、0 个依赖。没有 `build.rs`，没有 `proc-macro`，没有一整套运行时在后台等你——**它就是一个进程，进去就是游戏**。
 
-## CI：推一个 commit，两平台自动出货
+## 🔧 CI
+
+推一个 commit，两个平台自动编译、测试、打包、发 Release：
 
 - `linux`：`cargo test` → `cargo build --release` → `douluo-linux-x64.tar.gz`
 - `windows`：`RUSTFLAGS=-C target-feature=+crt-static` → `douluo-windows-x64.zip`（UTF-8 文件名，中文说明不乱码）
 - `release`：读 `Cargo.toml` 版本号，自动建 `vX.Y.Z` 与 Release，资产直接可下
 
-## 关于这款游戏
-
-这是一部**在终端里玩的斗罗大陆**。没有贴图，没有立绘，没有开场 CG——只有一行一行的字，和一副能算得清所有数字的骨架。
-
-你从圣魂村那间不大的觉醒殿开始：蓝银草，先天满魂力，还有个只能藏着用的昊天锤。十级一环，一环一技，从外围森林猎第一只铁角野猪吸第一枚黄环，到星斗大森林里替二明收尸，到海神岛连过九考，到嘉陵关双神落地。中间的每一步都要你自己按：修炼、探索、战斗、吸环、分配魂骨、给暗器淬毒、决定这枚十万年魂环吸给哪一柄武魂。
-
-它适合这样的你：喜欢数值、喜欢回合制、喜欢看血条一格一格掉、喜欢在菜单里做取舍；也适合只想在终端里重温一遍那段剧情的人——原作的骨架、人物、势力、地名、魂兽、名场面都在，剧本与台词全部重写，不是搬运原文。
+## 📷 实机截图
 
 下面六张都是这个 exe 在终端里的实机画面，全部由 `./douluo --show` 与 `./douluo --demo` 直接输出，没有任何修图。
 
-### 封号斗罗状态页：双武魂、九环、十三环总分
+**封号斗罗状态页**：Lv.96 双武魂九环、魂骨 7/7、暗器 20 支 8 类，第 16 章嘉陵关。
 
-<img src="docs/shots/01-status.png" width="560" alt="封号斗罗状态页">
+<img src="docs/shots/01-status.png" width="620" alt="封号斗罗状态页">
 
-<sub>Lv.96，封号斗罗。主武魂蓝银草九环、副武魂昊天锤九环，最高十万年；魂骨 7/7 七块齐全，魂导器 2/2，暗器 20 支 8 类，暗器保底 ×1.75，第 16 章嘉陵关。</sub>
-
-### 战斗：猎魂森林外围，吸第一枚魂环
+**战斗**：Lv.10 首战 198 年铁角野猪，暴击 −40，倒下后黄魂环入体。
 
 <img src="docs/shots/02-battle.png" width="880" alt="战斗日志">
 
-<sub>Lv.10 首战 198 年铁角野猪：血条一格格掉，暴击 −40，倒下后修为 +38、魂币 +16，接着「黄魂环入体，蓝银草第 1 魂技『蓝银缠绕』觉醒」。</sub>
+**剧情**：第 2 章诺丁学院·七舍。
 
-### 剧情：第 2 章诺丁学院·七舍
+<img src="docs/shots/03-story.png" width="720" alt="第二章剧情">
 
-<img src="docs/shots/03-story.png" width="700" alt="第二章剧情">
+**魂导器与暗器工艺**：6 件魂导器 + 8 种暗器，淬毒三级到 ×1.75。
 
-<sub>「七舍是全院最挤的一间，八个半大孩子挤四张床，谁拳头硬谁睡里面。」章节奖励结算后立刻接七舍老生的遭遇战。</sub>
+<img src="docs/shots/04-tools.png" width="800" alt="魂导器与暗器">
 
-### 魂导器与暗器工艺
+**人物与势力图鉴**：151 条设定词条。
 
-<img src="docs/shots/04-tools.png" width="780" alt="魂导器与暗器">
+<img src="docs/shots/05-lore.png" width="800" alt="人物与势力图鉴">
 
-<sub>6 件魂导器（二十四桥明月夜、鸾凤鸣、千机匣、玄玉护腕、机甲·龙纹、机甲·银月）+ 8 种唐门暗器，淬毒三级，保底倍率一路顶到 ×1.75。</sub>
-
-### 人物与势力图鉴：151 条设定词条
-
-<img src="docs/shots/05-lore.png" width="780" alt="人物与势力图鉴">
-
-<sub>唐三、唐昊、阿银、小舞、戴沐白、奥斯卡、马红俊、宁荣荣、朱竹清、玉小刚、弗兰德、柳二龙、赵无极、独孤博……原作的人物、势力、地点、设定，一条不落地收进图鉴。</sub>
-
-### 存档：纯文本，记事本就能改
+**存档**：纯文本键值，写入后读回逐字段校验一致。
 
 <img src="docs/shots/06-save.png" width="880" alt="存档与读档">
 
-<sub>写入 <code>douluo_save.txt</code> 再读回，逐字段校验一致：<code>level</code>、<code>chapter</code>、<code>ring</code>、<code>bone</code>、<code>party</code>、<code>tool</code> 全部对上。</sub>
-
 ## 版权
 
-剧本、台词、文案、全部数值公式为原创实现；角色、武魂、地名、魂兽名沿用原作世界观，属同人向 demo。不包含原著正文段落，不可用于商业发行。
+代码以 MIT 协议开源（见 [LICENSE](LICENSE)）。剧本、台词、文案、全部数值公式为原创实现；角色、武魂、地名、魂兽名沿用原作世界观，属同人向 demo，不包含原著正文段落，不可用于商业发行。
 
----
-
-> 635936 字节、0 依赖、3 毫秒通关、一处 `unsafe`。
-> 想要一个跑得 blazingly fast、还不会崩的斗罗大陆？
-> `cargo build --release`，然后双击。
+<p align="center"><b>635,936 字节 · 0 依赖 · 3 毫秒通关 · 一处 <code>unsafe</code></b><br>Made with 🦀 in Rust</p>
