@@ -1,0 +1,42 @@
+name: import-media
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: chk
+        name: check
+        run: |
+          if [ -f docs/demo.gif ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: fetch
+        if: steps.chk.outputs.skip == 'false'
+        run: |
+          set -e
+          mkdir -p docs
+          curl -fsSL -o docs/banner.jpg "https://filebin.net/douluo-media-v1/banner.jpg"
+          curl -fsSL -o docs/demo.gif "https://filebin.net/douluo-media-v1/demo.gif"
+          ls -l docs
+
+      - name: commit
+        if: steps.chk.outputs.skip == 'false'
+        run: |
+          git config user.name "douluo-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs
+          git commit -m "docs: 加入头图与演示动图"
+          git push
