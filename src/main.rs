@@ -8,6 +8,7 @@
 mod battle;
 mod game;
 mod model;
+mod net;
 mod rng;
 mod save;
 mod story;
@@ -30,6 +31,9 @@ struct Args {
     seed: Option<u64>,
     save: PathBuf,
     typewriter: bool,
+    host: Option<u16>,
+    join: Option<String>,
+    pvp_auto: bool,
 }
 
 fn parse_args() -> Args {
@@ -43,6 +47,9 @@ fn parse_args() -> Args {
         seed: None,
         save: PathBuf::from("douluo_save.txt"),
         typewriter: false,
+        host: None,
+        join: None,
+        pvp_auto: false,
     };
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let mut i = 0;
@@ -52,6 +59,24 @@ fn parse_args() -> Args {
             "--show" => a.show = true,
             "--runall" => a.runall = true,
             "--typewriter" | "-t" => a.typewriter = true,
+            "--host" => {
+                // --host 或 --host 7777
+                let mut port = net::DEFAULT_PORT;
+                if i + 1 < argv.len() {
+                    if let Ok(v) = argv[i + 1].parse::<u16>() {
+                        port = v;
+                        i += 1;
+                    }
+                }
+                a.host = Some(port);
+            }
+            "--join" => {
+                if i + 1 < argv.len() {
+                    a.join = Some(argv[i + 1].clone());
+                    i += 1;
+                }
+            }
+            "--pvp-auto" => a.pvp_auto = true,
             "--sim" => {
                 if i + 1 < argv.len() {
                     a.sim = argv[i + 1].parse().ok();
@@ -92,6 +117,9 @@ fn parse_args() -> Args {
                 println!("  --area <KEY>      推演地图：hunt_outer/star_forest/hunt_deep/sea/jialing");
                 println!("  --boss <CH>       推演第 N 章 BOSS 战（开发用）");
                 println!("  --show            展示满配状态页（截图用）");
+                println!("  --host [端口]     开一间局域网对战房（默认 {}）", net::DEFAULT_PORT);
+                println!("  --join <IP[:端口]> 加入局域网对战");
+                println!("  --pvp-auto        对战时自动出招（演示 / 联机压测用）");
                 std::process::exit(0);
             }
             _ => {}
@@ -102,7 +130,7 @@ fn parse_args() -> Args {
 }
 
 /// 初始化终端：Windows 上切到 UTF-8 代码页，并按终端能力决定是否输出 ANSI 配色。
-/// 全程只用标准库，不碰任何 Win32 指针，也不需要任何绕过编译器检查的手段。
+/// 全程只用标准库，不碰任何 Win32 指针。
 #[cfg(windows)]
 fn init_console() {
     use std::io::IsTerminal;
@@ -157,7 +185,7 @@ fn main() {
         None => Rng::from_clock(),
     };
     let player = Player::tangsan();
-    let mut app = App::new(player, rng, args.save);
+    let mut app = App::new(player, rng, args.save.clone());
 
     if args.runall {
         app.run_all();
@@ -179,7 +207,52 @@ fn main() {
         app.sim(level, &area);
     } else if args.demo {
         app.demo();
+    } else if let Some(port) = args.host {
+        pvp(&args, PvpRole::Host(port));
+    } else if let Some(addr) = args.join.clone() {
+        pvp(&args, PvpRole::Join(addr));
     } else {
         app.run();
+    }
+}
+
+enum PvpRole {
+    Host(u16),
+    Join(String),
+}
+
+/// 局域网对战入口：带上自己的存档（没有就用初始唐三），连上以后进回合循环
+fn pvp(args: &Args, role: PvpRole) {
+    let mut me = crate::save::load(&args.save).unwrap_or_else(Player::tangsan);
+    me.heal_full();
+    ui::blank();
+    ui::panel(
+        "局域网对战",
+        &[
+            format!("你是 {} Lv.{}", me.name, me.level),
+            format!(
+                "生命 {} · 攻击 {} · 防御 {}",
+                me.max_hp(),
+                me.atk(),
+                me.def()
+            ),
+            "两台机器连上同一个 WiFi / 交换机，一条 TCP 就能开打。".to_string(),
+        ],
+    );
+
+    let link = match role {
+        PvpRole::Host(port) => net::Link::host(port),
+        PvpRole::Join(addr) => net::Link::join(&addr),
+    };
+    match link {
+        Ok(link) => {
+            if let Err(e) = net::duel(me, link, args.pvp_auto) {
+                ui::say(&format!("  对战中断：{}", e));
+            }
+        }
+        Err(e) => {
+            ui::say(&format!("  连不上：{}", e));
+            ui::say("  房主先开 --host，另一方再 --join <IP>；端口不通就查一下防火墙。");
+        }
     }
 }

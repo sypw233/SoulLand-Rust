@@ -7,6 +7,7 @@ use crate::model::{
     companion_by_name, Bone, Dart, Item, Player, Slot, Soul, SoulRing, DART_COUNT, ITEM_COUNT,
 };
 use crate::rng::Rng;
+use crate::net;
 use crate::save;
 use crate::story;
 use crate::ui;
@@ -26,6 +27,40 @@ impl App {
     }
 
     // ---------------------------------------------------------------- 标题页
+    /// 标题页的局域网对战入口：开房 / 加入，然后进回合制
+    fn lan_duel(&mut self) {
+        ui::blank();
+        ui::panel(
+            "局域网对战",
+            &[
+                "开房的一方先按 h，另一台机器按 j 并填房主的 IP。".to_string(),
+                "两边必须连在同一个局域网；被防火墙拦了就放行端口。".to_string(),
+                format!("你的角色：{} Lv.{}", self.player.name, self.player.level),
+            ],
+        );
+        let role = ui::ask("  h 开房 / j 加入 / 回车返回 > ");
+        let link = match role.trim().to_ascii_lowercase().as_str() {
+            "h" => {
+                let port = ui::ask(&format!("  端口（回车默认 {}）> ", net::DEFAULT_PORT));
+                let port = port.trim().parse::<u16>().unwrap_or(net::DEFAULT_PORT);
+                net::Link::host(port)
+            }
+            "j" => {
+                let addr = ui::ask("  房主地址（例 192.168.1.5 或 192.168.1.5:7777）> ");
+                net::Link::join(addr.trim())
+            }
+            _ => return,
+        };
+        match link {
+            Ok(l) => {
+                if let Err(e) = net::duel(self.player.clone(), l, false) {
+                    ui::say(&format!("  对战结束：{}", e));
+                }
+            }
+            Err(e) => ui::say(&format!("  没连上：{}", e)),
+        }
+    }
+
     pub fn run(&mut self) {
         ui::banner();
         loop {
@@ -36,7 +71,7 @@ impl App {
                 ui::CYAN,
             ));
             ui::say(&ui::color("3 武魂图鉴    4 魂兽图鉴    5 人物势力", ui::CYAN));
-            ui::say(&ui::color("6 魂导器      7 设定说明", ui::CYAN));
+            ui::say(&ui::color("6 魂导器      7 设定说明    8 局域网对战", ui::CYAN));
             let cmd = ui::ask("> ");
             match cmd.as_str() {
                 "1" => {
@@ -65,6 +100,7 @@ impl App {
                 "5" => self.codex_lore(),
                 "6" => self.codex_tools(),
                 "7" => self.codex_rules(),
+                "8" => self.lan_duel(),
                 "0" | "exit" | "q" => {
                     ui::say(&ui::color("  草还在土里。下次见。", ui::GRAY));
                     break;

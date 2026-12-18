@@ -26,12 +26,8 @@ fn static_monster(s: &str) -> &'static str {
     "遗骨"
 }
 
-pub fn save(p: &Player, path: &Path) -> std::io::Result<()> {
-    if let Some(dir) = path.parent() {
-        if !dir.as_os_str().is_empty() {
-            fs::create_dir_all(dir)?;
-        }
-    }
+/// 把玩家序列化成存档格式的文本（联机时直接当快照发给对面）
+pub fn to_text(p: &Player) -> String {
     let mut s = String::new();
     s.push_str("# 斗罗·魂师之路 存档，删掉这行也能读\n");
     s.push_str(&format!("version={}\n", VERSION));
@@ -77,11 +73,25 @@ pub fn save(p: &Player, path: &Path) -> std::io::Result<()> {
     for name in &p.party {
         s.push_str(&format!("party={}\n", name));
     }
-    fs::write(path, s)
+    s
+}
+
+pub fn save(p: &Player, path: &Path) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        if !dir.as_os_str().is_empty() {
+            fs::create_dir_all(dir)?;
+        }
+    }
+    fs::write(path, to_text(p))
 }
 
 pub fn load(path: &Path) -> Option<Player> {
     let text = fs::read_to_string(path).ok()?;
+    from_text(&text)
+}
+
+/// 从文本还原玩家：缺字段按默认补，版本比程序新就拒绝
+pub fn from_text(text: &str) -> Option<Player> {
     let mut name = String::from("无名魂师");
     let mut soul = Soul::BlueSilver;
     let mut second: Option<Soul> = None;
