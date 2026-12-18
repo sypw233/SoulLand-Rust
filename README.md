@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey" alt="platform">
   <img src="https://img.shields.io/badge/deps-0-success" alt="deps">
   <img src="https://img.shields.io/badge/LAN-1v1%20PvP-orange" alt="lan">
-  <img src="https://img.shields.io/badge/binary-684_160_B-blue" alt="binary">
+  <img src="https://img.shields.io/badge/binary-684_152_B-blue" alt="binary">
   <img src="https://img.shields.io/badge/unsafe-0-success" alt="unsafe">
   <a href="https://github.com/sypw233/SoulLand-Rust/releases"><img src="https://img.shields.io/github/downloads/sypw233/SoulLand-Rust/total?label=downloads" alt="downloads"></a>
   <a href="https://github.com/sypw233/SoulLand-Rust"><img src="https://img.shields.io/github/stars/sypw233/SoulLand-Rust?style=social" alt="stars"></a>
@@ -166,7 +166,7 @@ douluo --pvp-auto                 # 联机时双方自动出招，压测/演示�
 | `--sim` | 外围 Lv.10 / 星斗 Lv.30 / 海神岛 Lv.70 / 武魂城 Lv.80 / 极北 Lv.88 胜率 100%；核心 Lv.60 胜率 92% |
 | `--boss` | 2~12、14、16 章 8/8；13 章海神九考 65 场赢 49；15 章双神两连战 16/16，战后只剩 55% |
 | 依赖 | `cargo tree` 只有它自己 |
-| 二进制 | Linux 684,160 字节 / Windows 850,432 字节，静态 CRT，拷走就能跑 |
+| 二进制 | Linux 684,152 字节 / Windows 839,168 字节，静态 CRT，拷走就能跑 |
 
 ## 代码结构
 
