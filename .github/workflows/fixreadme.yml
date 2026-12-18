@@ -1,0 +1,29 @@
+name: fixreadme
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fixreadme.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 把体积数字改成真实资产大小
+        run: |
+          grep -n "684,160\|684_160\|850,432" README.md || true
+          sed -i 's/684_160_B/684_152_B/; s/684,160/684,152/; s/850,432/839,168/' README.md
+          git config user.name "sypw233"
+          git config user.email "106604489+sypw233@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "没有变化"
+          else
+            git commit -m "README：体积数字改成发布资产实测值"
+            git push
+          fi
